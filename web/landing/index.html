@@ -115,12 +115,13 @@
     </h1>
     <p class="sub" style="top:508px;width:1000px" data-a="up">A desktop on your own machine that your agents drive over MCP.</p>
     <button class="btn copycmd" style="left:942px;top:584px" data-copy="npx sietch-mcp" data-a="up" aria-label="Copy install command"><span class="mono">npx sietch-mcp</span><svg class="ico" style="width:22px;height:22px"><use href="#i-copy"/></svg></button>
-    <a class="btn" style="left:1271px;top:584px" href="#console" data-a="up"><svg class="ico" style="width:24px;height:24px"><use href="#i-play"/></svg>Watch a live desktop</a>
+    <a class="btn" style="left:1271px;top:584px" href="#tutorial" data-video data-a="up"><svg class="ico" style="width:24px;height:24px"><use href="#i-play"/></svg>Watch the tutorial</a>
 
     <p class="oses" style="top:672px" data-a="up">Windows · macOS · Linux &nbsp;·&nbsp; needs Node.js 22 and Chrome or Edge</p>
 
     <!-- the console, live -->
-    <div class="app" style="left:569px;top:728px;width:1438px;height:740px" data-a="rise">
+    <div class="app demo" style="left:569px;top:728px;width:1438px;height:740px" data-a="rise" data-video role="button" tabindex="0" aria-label="Play the tutorial video">
+      <div class="play" aria-hidden="true"><span class="pbtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="ptxt"><b>Watch the tutorial</b><i>Install, connect an agent, take over · 37 sec</i></span></div>
       <aside class="side">
         <div class="brand" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:10px"><svg class="mark"><use href="#i-mark"/></svg>Sietch</span><svg class="ico" style="width:20px;height:20px;color:#8f877c"><use href="#i-panel"/></svg></div>
         <div class="search"><svg class="ico"><use href="#i-search"/></svg>Search…<kbd>⌘K</kbd></div>
@@ -419,6 +420,12 @@
   </div>
 </section>
 
+<div class="lightbox" id="tutorial" hidden role="dialog" aria-modal="true" aria-label="Sietch tutorial">
+  <div class="lb-inner">
+    <video id="tutVideo" controls playsinline preload="none" poster="/site/video/tutorial-poster.jpg"><source src="/site/video/tutorial.mp4" type="video/mp4"></video>
+    <button class="lb-close" type="button" aria-label="Close video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
 <script src="/site/landing.js" defer></script>
 </body>
 </html>

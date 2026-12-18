@@ -237,3 +237,33 @@ for (const b of document.querySelectorAll("[data-copy]")) {
     setTimeout(() => b.classList.remove("done"), 1600);
   });
 }
+
+// tutorial video in a lightbox
+(() => {
+  const box = document.getElementById("tutorial");
+  const video = document.getElementById("tutVideo");
+  if (!box || !video) return;
+  let back = null;
+  const open = (e) => {
+    e?.preventDefault();
+    back = document.activeElement;
+    box.hidden = false;
+    requestAnimationFrame(() => box.classList.add("open"));
+    video.play().catch(() => {});
+    box.querySelector(".lb-close").focus();
+  };
+  const close = () => {
+    video.pause();
+    box.classList.remove("open");
+    setTimeout(() => { box.hidden = true; }, 250);
+    back?.focus?.();
+  };
+  for (const el of document.querySelectorAll("[data-video]")) {
+    el.addEventListener("click", open);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") open(e); });
+  }
+  box.querySelector(".lb-close").addEventListener("click", close);
+  box.addEventListener("click", (e) => { if (e.target === box) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
+  if (location.hash === "#tutorial") open();
+})();

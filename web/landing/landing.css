@@ -338,7 +338,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .slide.still { background: transparent; box-shadow: none; }
 .slide.still .stage { will-change: opacity, transform; }
 /* the footer sits on the still background, so it brings its own dark */
-.slide.still .foot { background: linear-gradient(180deg, rgba(10, 9, 8, 0.35) 0, rgba(10, 9, 8, 0.95) 70px, #0a0908 140px); }
+/* the footer sits on the still background: it darkens it by blending (multiply), no hard edge */
+.slide.still .foot { background: none; }
+.slide.still .foot::before { content: ""; position: absolute; left: 0; right: 0; top: -150px; bottom: 0; pointer-events: none; mix-blend-mode: multiply;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0, rgba(120, 92, 70, 0.6) 110px, rgba(40, 30, 24, 0.92) 220px, #0b0908 330px); }
+.slide.still .foot::after { content: ""; position: absolute; left: 0; right: 0; top: 80px; bottom: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 9, 8, 0) 0, rgba(10, 9, 8, 0.6) 160px, #0a0908 320px); }
+.slide.still .foot > * { z-index: 1; }
+.slide.still .foot .ruler { mix-blend-mode: soft-light; opacity: 0.6; }
 
 /* install command button */
 .btn.copycmd { cursor: pointer; gap: 18px; font: 400 27px/1 var(--sans); }
@@ -366,3 +372,24 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .uc .hd .tile svg, .dept b .tile svg { width: 26px; height: 26px; }
 .uc .hd .tile.you, .dept b .tile.you { border-radius: 50%; font-size: 19px; }
 .uc .hd .tile.csv svg, .dept b .tile.csv svg { width: 30px; height: 30px; }
+/* tutorial video: the hero console is the poster */
+.app.demo { cursor: pointer; }
+.app.demo .play { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 26px; background: radial-gradient(ellipse 45% 40% at 50% 42%, rgba(10, 8, 6, 0.55), rgba(10, 8, 6, 0) 75%); transition: background 0.3s; }
+.app.demo .pbtn { width: 118px; height: 118px; border-radius: 50%; display: grid; place-items: center; color: #1d1408; background: linear-gradient(180deg, #f6cf92, #e9b46c); box-shadow: 0 0 0 12px rgba(233, 180, 108, 0.18), 0 20px 60px rgba(0, 0, 0, 0.55); transition: transform 0.3s, box-shadow 0.3s; animation: pulse-ring 2.4s ease-out infinite; }
+.app.demo .pbtn svg { width: 48px; height: 48px; margin-left: 6px; }
+.app.demo .ptxt { display: flex; flex-direction: column; gap: 10px; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8); }
+.app.demo .ptxt b { font: 400 40px/1 var(--serif); color: #f6efe5; }
+.app.demo .ptxt i { font: 400 20px/1 var(--sans); font-style: normal; color: #d6cdc1; }
+.app.demo:hover .pbtn, .app.demo:focus-visible .pbtn { transform: scale(1.07); box-shadow: 0 0 0 18px rgba(233, 180, 108, 0.22), 0 20px 60px rgba(0, 0, 0, 0.55); }
+.app.demo:hover .play { background: radial-gradient(ellipse 50% 45% at 50% 42%, rgba(10, 8, 6, 0.65), rgba(10, 8, 6, 0) 75%); }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(233, 180, 108, 0.45), 0 20px 60px rgba(0, 0, 0, 0.55); } 70%, 100% { box-shadow: 0 0 0 28px rgba(233, 180, 108, 0), 0 20px 60px rgba(0, 0, 0, 0.55); } }
+@media (prefers-reduced-motion: reduce) { .app.demo .pbtn { animation: none; } }
+.lightbox { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 4vh 4vw; background: rgba(6, 5, 4, 0.86); backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.25s; }
+.lightbox[hidden] { display: none; }
+.lightbox.open { opacity: 1; }
+.lb-inner { position: relative; width: min(92vw, calc(88vh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1.5px solid rgba(233, 180, 108, 0.35); box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7); transform: scale(0.96); transition: transform 0.3s; }
+.lightbox.open .lb-inner { transform: none; }
+.lb-inner video { width: 100%; height: 100%; display: block; background: #000; }
+.lb-close { position: absolute; top: 12px; right: 12px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(14, 12, 10, 0.8); color: #f6efe5; display: grid; place-items: center; cursor: pointer; }
+.lb-close svg { width: 20px; height: 20px; }
+.lb-close:hover { background: #e9b46c; color: #1d1408; }

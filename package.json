@@ -50,7 +50,8 @@
     "web/landing/mark.svg",
     "web/landing/apple-touch-icon.png",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "web/landing/video"
   ],
   "keywords": [
     "mcp",
