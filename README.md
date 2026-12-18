@@ -90,19 +90,35 @@ sietch token [name]   make another token
 Install it globally to keep the `sietch` command: `npm install -g sietch-mcp`.
 Data lives in `~/.sietch` (set `SIETCH_HOME` to move it).
 
+## Verify it yourself
+
+```sh
+npx sietch-mcp verify
+```
+
+Starts a throwaway engine and has a real MCP client drive real Chrome, end to end:
+
+1. the client connects over HTTP and lists the desktop tools
+2. the agent signs in to a site and saves a file
+3. the desktop pauses, then wakes on the next call still signed in, with the file still there
+4. a person takes control and the agent's next change is refused; control goes back and it continues
+5. every step is on the audit trail
+
+It prints PASS or FAIL and keeps nothing. The same check runs on every commit on Windows, macOS and Linux in [GitHub Actions](https://github.com/sietchdev/sietch-mcp/actions).
+
 ## Plans
 
-Sietch is free on your own computer. Holding the Sietch token unlocks more, with no subscription:
+Sietch is free on your own computer. Pro and Team are paid in a stablecoin from your wallet, 30 days at a time:
 
 | | Free | Pro | Team |
 |---|---|---|---|
-| Hold | nothing | $60 of $SIETCH | $100 of $SIETCH |
+| Price / 30 days | $0 | $50 | $100 |
 | Snapshots | 1 | 10 | 50 |
 | Audit trail | 7 days | 30 days | 90 days |
 | Tool calls / day | 1,000 | 10,000 | 100,000 |
 | Idle pause | 20 min | 5 min to 4 h | 5 min to 24 h |
 
-Open the console, press **Connect wallet** and sign one message. It is a signature, not a transaction: no gas, nothing moves. Sietch reads the balance on chain, values it at the market price (DexScreener, or a fixed `priceUsd`) and re-checks it every few hours. Token, chain and thresholds are in [`web/landing/holder.json`](web/landing/holder.json) and can be overridden with `SIETCH_TOKEN_ADDRESS`, `SIETCH_TOKEN_CHAIN_ID`, `SIETCH_TOKEN_RPC`, `SIETCH_PRO_USD`, `SIETCH_TEAM_USD` and `SIETCH_TOKEN_PRICE_USD`.
+In the console, press **Connect wallet** and sign once (no gas), then **Pay**. Sietch reads the transaction from the chain and unlocks the plan when it shows a transfer of at least the price from your linked wallet to the Sietch wallet. Each transaction counts once; paying again extends the plan. Wallet, chain, token and prices are in [`web/landing/plans.json`](web/landing/plans.json) and can be overridden with `SIETCH_PAY_TO`, `SIETCH_PAY_CHAIN_ID`, `SIETCH_PAY_RPC`, `SIETCH_PAY_TOKEN`, `SIETCH_PRO_USD`, `SIETCH_TEAM_USD` and `SIETCH_PLAN_DAYS`.
 
 ## Security
 

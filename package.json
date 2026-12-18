@@ -1,6 +1,6 @@
 {
   "name": "sietch-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A persistent desktop for your AI agents, on your own machine, driven over MCP.",
   "type": "module",
   "engines": {
@@ -53,7 +53,7 @@
     "README.md",
     "LICENSE",
     "web/landing/video",
-    "web/landing/holder.json"
+    "web/landing/plans.json"
   ],
   "keywords": [
     "mcp",

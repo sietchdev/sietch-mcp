@@ -129,6 +129,7 @@
     <a class="m-only m-video" href="#tutorial" data-video aria-label="Play the tutorial video"><img src="/site/video/tutorial-poster.jpg" alt="The Sietch console with a live agent desktop" loading="lazy"><span class="cap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Watch the tutorial · 37 sec</span></a>
     <!-- the console, live -->
     <div class="app demo" style="left:569px;top:728px;width:1438px;height:740px" data-a="rise" data-video role="button" tabindex="0" aria-label="Play the tutorial video">
+      <span class="illu">Illustration · click for the real screen recording</span>
       
       <aside class="side">
         <div class="brand" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:10px"><svg class="mark"><use href="#i-mark"/></svg>Sietch</span><svg class="ico" style="width:20px;height:20px;color:#8f877c"><use href="#i-panel"/></svg></div>
@@ -204,6 +205,7 @@
     <p class="sub" style="top:420px;width:1200px" data-a="up">Every click, keystroke and page lands on one record. Codes and passwords never do.</p>
 
     <div class="win" style="left:490px;top:533px;width:1597px;height:960px" data-a="rise">
+      <span class="illu">Illustration of a session · run <b>npx sietch-mcp verify</b> to see a real one</span>
       <aside class="side">
         <div class="brand" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:10px"><svg class="mark"><use href="#i-mark"/></svg>Sietch</span><svg class="ico" style="width:22px;height:22px;color:#8f877c"><use href="#i-panel"/></svg></div>
         <div class="search" style="height:46px;font-size:17px"><svg class="ico"><use href="#i-search"/></svg>Search…<kbd>⌘K</kbd></div>
@@ -381,7 +383,7 @@
       <span class="ln">Start with one desktop,</span>
       <span class="ln">grow into a fleet</span>
     </h2>
-    <p class="sub" style="top:374px;width:1400px" data-a="up">Free on your own computer. Hold $60 of <span data-h="symbol">$SIETCH</span> for Pro, $100 for Team: no subscription, no card.</p>
+    <p class="sub" style="top:374px;width:1400px" data-a="up">Free on your own computer. Pro and Team are paid in stablecoins from your wallet, 30 days at a time.</p>
 
     <div class="plan" style="left:482px" data-a="up">
       <span class="lbl">FREE</span><h3>Personal</h3><div class="ds">One always-there desktop on your own computer.</div>
@@ -390,15 +392,15 @@
       <ul><li><svg class="ico"><use href="#i-check"/></svg>1 desktop · Chrome, Edge or Chromium</li><li><svg class="ico"><use href="#i-check"/></svg>1,000 tool calls / day</li><li><svg class="ico"><use href="#i-check"/></svg>Live view &amp; takeover</li><li><svg class="ico"><use href="#i-check"/></svg>Snapshots &amp; 7-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>Windows · macOS · Linux</li><li><svg class="ico"><use href="#i-check"/></svg>Localhost only, no account</li></ul>
     </div>
     <div class="plan pro" style="left:1031px" data-a="up">
-      <span class="lbl">HOLDER · PRO</span><h3>Pro</h3><div class="ds">For agents that work every day, all day.</div>
-      <div class="price hold"><span data-h="proUsd">$60</span><small>in <span data-h="symbol">$SIETCH</span></small></div><div class="per">held in your wallet · nothing to pay</div>
-      <button class="go" type="button" data-wallet><svg class="ico"><use href="#i-wallet"/></svg>Connect wallet</button><hr>
-      <ul><li><svg class="ico"><use href="#i-check"/></svg>10 snapshots</li><li><svg class="ico"><use href="#i-check"/></svg>30-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>10,000 tool calls / day</li><li><svg class="ico"><use href="#i-check"/></svg>Custom idle pause, 5 min to 4 h</li><li><svg class="ico"><use href="#i-check"/></svg>Unlock in the console: sign once</li><li><svg class="ico"><use href="#i-check"/></svg>No gas, no transaction</li></ul>
+      <span class="lbl">PRO</span><h3>Pro</h3><div class="ds">For agents that work every day, all day.</div>
+      <div class="price hold"><span data-h="proUsd">$50</span><small>/ 30 days</small></div><div class="per">paid in <span data-h="paySymbol">USDC</span> from your wallet</div>
+      <button class="go" type="button" data-pay="pro"><svg class="ico"><use href="#i-wallet"/></svg>Pay with wallet</button><hr>
+      <ul><li><svg class="ico"><use href="#i-check"/></svg>10 snapshots</li><li><svg class="ico"><use href="#i-check"/></svg>30-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>10,000 tool calls / day</li><li><svg class="ico"><use href="#i-check"/></svg>Custom idle pause, 5 min to 4 h</li><li><svg class="ico"><use href="#i-check"/></svg>Unlocks in the console in a minute</li><li><svg class="ico"><use href="#i-check"/></svg>No card, no subscription</li></ul>
     </div>
     <div class="plan" style="left:1581px" data-a="up">
-      <span class="lbl">HOLDER · TEAM</span><h3>Team</h3><div class="ds">For fleets of agents and the people who run them.</div>
-      <div class="price hold"><span data-h="teamUsd">$100</span><small>in <span data-h="symbol">$SIETCH</span></small></div><div class="per">held in your wallet · nothing to pay</div>
-      <button class="go" type="button" data-wallet><svg class="ico"><use href="#i-wallet"/></svg>Connect wallet</button><hr>
+      <span class="lbl">TEAM</span><h3>Team</h3><div class="ds">For fleets of agents and the people who run them.</div>
+      <div class="price hold"><span data-h="teamUsd">$100</span><small>/ 30 days</small></div><div class="per">paid in <span data-h="paySymbol">USDC</span> from your wallet</div>
+      <button class="go" type="button" data-pay="team"><svg class="ico"><use href="#i-wallet"/></svg>Pay with wallet</button><hr>
       <ul><li><svg class="ico"><use href="#i-check"/></svg>50 snapshots</li><li><svg class="ico"><use href="#i-check"/></svg>90-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>100,000 tool calls / day</li><li><svg class="ico"><use href="#i-check"/></svg>Idle pause up to 24 h</li><li><svg class="ico"><use href="#i-check"/></svg>Self-host for your team (Docker)</li><li><svg class="ico"><use href="#i-check"/></svg>Email sign-in on your server</li></ul>
     </div>
     <div class="wallet-status" id="walletStatus" role="status" aria-live="polite"></div>
@@ -417,6 +419,7 @@
       <details name="faq"><summary>What happens when the agent needs a code or password?</summary><p>It asks you. You get the request in the console, answer it there, and the code goes straight to the agent. Codes never reach the audit trail.</p></details>
       <details name="faq"><summary>Does anything stay between sessions?</summary><p>Yes. Files, the browser profile and its sign-ins stay. A quiet desktop pauses after 20 minutes (Pro and Team pick their own) and wakes on the next call.</p></details>
       <details name="faq"><summary>Is my desktop isolated and safe?</summary><p>It runs on your computer and answers only on localhost. The agent gets its own browser profile, apart from yours, and shell commands stay off unless you turn them on. While you hold control, it cannot click or type.</p></details>
+      <details name="faq"><summary>How do I know it really works?</summary><p>Run npx sietch-mcp verify. It starts a throwaway engine and has a real MCP client drive real Chrome: sign in to a site, save a file, pause, wake up still signed in, get refused while you hold control, and check the audit trail. The same check runs on every commit on Windows, macOS and Linux in the public GitHub Actions.</p></details>
       <details name="faq"><summary>What do I need to run it?</summary><p>Windows, macOS or Linux with Node.js 22 or newer, and Chrome, Edge or Chromium. Data stays in ~/.sietch on your machine.</p></details>
     </div>
     <footer class="foot">

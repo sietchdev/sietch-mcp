@@ -554,3 +554,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .ca-copy .ico { width: 15px; height: 15px; }
 }
 .ca-copy[hidden] { display: none; }
+/* honest labels on illustrated screens */
+.illu { position: absolute; right: 18px; top: 18px; z-index: 30; padding: 8px 14px; border-radius: 999px; font: 400 16px/1 var(--sans); color: #d9d0c4; background: rgba(10, 9, 8, 0.82); border: 1px solid rgba(255, 255, 255, 0.14); pointer-events: none; }
+.illu b { font-weight: 500; color: var(--gold-2); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 15px; }
+.app.demo .illu { top: 22px; right: auto; left: 60%; transform: translateX(-50%); }

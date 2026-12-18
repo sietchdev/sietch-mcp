@@ -148,10 +148,13 @@ ${BRAND_CSS}
     <aside>
       <section id="planBox">
         <h3>Plan <span class="pill" id="planTier" style="margin-left:6px">free</span></h3>
-        <p class="small" id="planLine">Hold the Sietch token to unlock Pro or Team. Connect a wallet and sign once: no transaction, no gas.</p>
+        <p class="small" id="planLine">Pro and Team unlock more snapshots, a longer audit trail and more calls.</p>
         <div id="planLimits" class="small mono" style="margin:8px 0 10px"></div>
         <div class="row" id="planActions"><button class="primary" id="walletBtn">Connect wallet</button><button id="walletOff" hidden>Disconnect</button></div>
+        <div class="row" id="payRow" hidden style="margin-top:10px"><button class="primary" id="payPro">Pay $50 · Pro</button><button id="payTeam">Pay $100 · Team</button></div>
+        <div class="row" id="claimRow" hidden style="margin-top:10px"><input id="claimIn" placeholder="Paid already? Paste the transaction hash" style="flex:1;height:34px;font-size:12px;border-radius:999px"><button id="claimBtn">Check</button></div>
         <div class="row" id="idleRow" hidden style="margin-top:10px"><span class="small" style="flex:1">Pause when idle after</span><input id="idleIn" type="number" style="width:84px;height:34px;font-size:13px;border-radius:999px;text-align:center"><span class="small">min</span><button id="idleSave">Save</button></div>
+        <div class="small" id="planMsg" style="margin-top:8px;color:var(--gold2)"></div>
         <div class="small" id="planErr" style="color:#ff9d8a;margin-top:8px"></div>
       </section>
       <section>
@@ -292,49 +295,87 @@ for (const b of document.querySelectorAll("[data-copy]")) b.onclick = async () =
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1400); } catch {}
 };
 
-// ---- plan: hold the token, connect a wallet, sign once ----
+// ---- plan: link a wallet by signature, pay from it, the chain is the receipt ----
 let plan = null;
 const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const usd = (n) => "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+const day = (iso) => new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 function showPlan(p) {
   plan = p;
-  const t = p.token || {};
+  const c = p.pay || {};
+  const paid = p.tier !== "free";
   $("planTier").textContent = p.tier;
-  $("planTier").className = "pill " + (p.tier === "free" ? "" : "running");
+  $("planTier").className = "pill " + (paid ? "running" : "");
   const l = p.limits || {};
   $("planLimits").textContent = l.snapshots ? l.snapshots + " snapshots · " + l.auditDays + "-day audit · " + l.dailyCalls.toLocaleString() + " calls/day" : "";
-  const usd = (n) => "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
-  const need = "Pro: hold " + usd(t.proUsd) + " of $" + (t.symbol || "SIETCH") + " · Team: " + usd(t.teamUsd) + ".";
-  if (p.wallet) {
-    $("planLine").textContent = short(p.wallet) + " holds " + Number(p.balance || 0).toLocaleString() + " $" + t.symbol + (p.valueUsd != null ? " (" + usd(p.valueUsd) + ")" : "") + (p.tier === "free" ? ". " + need : ".") + " Rechecked every few hours at the market price.";
-  } else if (!t.ready) {
-    $("planLine").textContent = need + " The token contract is not set in this build yet.";
-  } else {
-    $("planLine").textContent = need + " Connect a wallet and sign once: no transaction, no gas.";
-  }
+  const price = "Pro " + usd(c.proUsd || 50) + " · Team " + usd(c.teamUsd || 100) + " per " + (c.periodDays || 30) + " days, in " + (c.symbol || "USDC") + ".";
+  if (paid) $("planLine").textContent = (p.tier === "team" ? "Team" : "Pro") + " until " + day(p.paidUntil) + ". Pay again to extend." + (p.wallet ? " Wallet " + short(p.wallet) + "." : "");
+  else if (!c.ready) $("planLine").textContent = price + " Payments open at launch.";
+  else if (p.wallet) $("planLine").textContent = price + " Pay from " + short(p.wallet) + ".";
+  else $("planLine").textContent = price + " Connect the wallet you will pay from and sign once (no gas).";
   $("walletBtn").hidden = !!p.wallet;
-  $("walletBtn").disabled = !t.ready;
   $("walletOff").hidden = !p.wallet;
-  const custom = p.tier !== "free";
-  $("idleRow").hidden = !custom;
-  if (custom) { $("idleIn").min = l.idleMinMinutes; $("idleIn").max = l.idleMaxMinutes; $("idleIn").value = p.idleMinutes || 20; }
+  $("payRow").hidden = !(c.ready && p.wallet);
+  $("claimRow").hidden = !(c.ready && p.wallet);
+  $("payPro").textContent = "Pay " + usd(c.proUsd || 50) + " · Pro";
+  $("payTeam").textContent = "Pay " + usd(c.teamUsd || 100) + " · Team";
+  $("idleRow").hidden = !paid;
+  if (paid) { $("idleIn").min = l.idleMinMinutes; $("idleIn").max = l.idleMaxMinutes; $("idleIn").value = p.idleMinutes || 20; }
 }
 async function loadPlan() { showPlan(await api("/plan")); }
+const planFail = (e) => { $("planMsg").textContent = ""; $("planErr").textContent = (e && e.code === 4001) ? "You closed the wallet request." : (e.message || String(e)); };
+const wallet = () => { if (!window.ethereum) throw new Error("No wallet found in this browser. Install MetaMask, Rabby or another wallet extension."); return window.ethereum; };
 $("walletBtn").onclick = async () => {
   $("planErr").textContent = "";
-  const eth = window.ethereum;
-  if (!eth) { $("planErr").textContent = "No wallet found in this browser. Install MetaMask, Rabby or another wallet extension."; return; }
   $("walletBtn").disabled = true;
   try {
+    const eth = wallet();
     const [address] = await eth.request({ method: "eth_requestAccounts" });
     const c = await api("/plan/wallet/challenge", { method: "POST", body: JSON.stringify({ address }) });
     const hex = "0x" + Array.from(new TextEncoder().encode(c.message), (b) => b.toString(16).padStart(2, "0")).join("");
     const signature = await eth.request({ method: "personal_sign", params: [hex, address] });
     showPlan(await api("/plan/wallet/verify", { method: "POST", body: JSON.stringify({ nonce: c.nonce, signature }) }));
-    refresh().catch(() => {}); loadSnaps().catch(() => {});
-  } catch (e) { $("planErr").textContent = e.message || String(e); }
+  } catch (e) { planFail(e); }
   $("walletBtn").disabled = false;
 };
-$("walletOff").onclick = async () => { showPlan(await api("/plan/wallet", { method: "DELETE" })); refresh().catch(() => {}); };
+$("walletOff").onclick = async () => { showPlan(await api("/plan/wallet", { method: "DELETE" })); };
+// checks a payment, waiting for the chain to confirm it
+async function claim(hash) {
+  $("planErr").textContent = "";
+  for (let i = 0; i < 40; i++) {
+    $("planMsg").textContent = "Checking the payment on chain…";
+    const r = await fetch("/api/plan/payment", { method: "POST", headers: { ...(token ? { "Authorization": "Bearer " + token } : {}), "Content-Type": "application/json" }, body: JSON.stringify({ txHash: hash }) });
+    const body = await r.json().catch(() => ({}));
+    if (r.status === 202) { $("planMsg").textContent = "Waiting for the transaction to confirm…"; await new Promise((res) => setTimeout(res, 3000)); continue; }
+    if (!r.ok) throw new Error(body.error || r.statusText);
+    showPlan(body);
+    $("planMsg").textContent = "Paid. " + (body.tier === "team" ? "Team" : "Pro") + " is on until " + day(body.paidUntil) + ".";
+    refresh().catch(() => {}); loadSnaps().catch(() => {});
+    return;
+  }
+  throw new Error("The transaction is still not confirmed. Paste its hash below in a few minutes.");
+}
+async function pay(tier) {
+  const c = plan.pay;
+  $("planErr").textContent = "";
+  try {
+    const eth = wallet();
+    const [from] = await eth.request({ method: "eth_requestAccounts" });
+    if (from.toLowerCase() !== plan.wallet.toLowerCase()) throw new Error("Switch your wallet to " + short(plan.wallet) + ", the one linked here, or connect this one instead.");
+    const chainHex = "0x" + Number(c.chainId).toString(16);
+    try { await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chainHex }] }); }
+    catch (e) { if (e && e.code === 4902) await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: chainHex, chainName: c.chainName || "Chain " + c.chainId, rpcUrls: [c.rpcUrl], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, ...(c.explorer ? { blockExplorerUrls: [c.explorer] } : {}) }] }); else throw e; }
+    const units = BigInt(Math.round((tier === "team" ? c.teamUsd : c.proUsd) * 100)) * 10n ** BigInt(c.decimals) / 100n;
+    const data = "0xa9059cbb" + c.payTo.toLowerCase().replace(/^0x/, "").padStart(64, "0") + units.toString(16).padStart(64, "0");
+    $("planMsg").textContent = "Confirm the payment in your wallet…";
+    const hash = await eth.request({ method: "eth_sendTransaction", params: [{ from, to: c.token, data }] });
+    $("claimIn").value = hash;
+    await claim(hash);
+  } catch (e) { planFail(e); }
+}
+$("payPro").onclick = () => pay("pro");
+$("payTeam").onclick = () => pay("team");
+$("claimBtn").onclick = () => { const h = $("claimIn").value.trim(); if (h) claim(h).catch(planFail); };
 $("idleSave").onclick = async () => {
   $("planErr").textContent = "";
   try { showPlan(await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: Number($("idleIn").value) }) })); refresh().catch(() => {}); }

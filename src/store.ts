@@ -21,9 +21,18 @@ export interface Plan {
   userId: string;
   wallet: string | null;
   tier: "free" | "pro" | "team";
-  balance: string | null;
-  checkedAt: number | null;
+  /** When the paid plan ends; null on free. */
+  paidUntil: number | null;
   idleMinutes: number | null;
+}
+export interface Payment {
+  txHash: string;
+  userId: string;
+  wallet: string;
+  tier: "pro" | "team";
+  amount: string;
+  paidAt: number;
+  until: number;
 }
 export interface AuditRow {
   id: number;
@@ -90,8 +99,7 @@ CREATE TABLE IF NOT EXISTS plans (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   wallet TEXT,
   tier TEXT NOT NULL DEFAULT 'free',
-  balance TEXT,
-  checked_at INTEGER,
+  paid_until INTEGER,
   idle_minutes INTEGER
 );
 CREATE TABLE IF NOT EXISTS wallet_nonces (
@@ -100,6 +108,15 @@ CREATE TABLE IF NOT EXISTS wallet_nonces (
   address TEXT NOT NULL,
   message TEXT NOT NULL,
   expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS payments (
+  tx_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  wallet TEXT NOT NULL,
+  tier TEXT NOT NULL,
+  amount TEXT NOT NULL,
+  paid_at INTEGER NOT NULL,
+  until INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS help_requests (
   id TEXT PRIMARY KEY,
@@ -128,6 +145,9 @@ export class Store {
     this.db = new DatabaseSync(file);
     this.db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
     this.db.exec(SCHEMA);
+    // 0.2.0 kept held-token plans; paid plans add an end date
+    const cols = (this.db.prepare("PRAGMA table_info(plans)").all() as Row[]).map((c) => c.name);
+    if (!cols.includes("paid_until")) this.db.exec("ALTER TABLE plans ADD COLUMN paid_until INTEGER; UPDATE plans SET tier = 'free';");
   }
 
   close(): void {
@@ -274,17 +294,16 @@ export class Store {
     return Number(r.n);
   }
 
-  // ---- plans (held-token tiers) ----
+  // ---- plans (paid tiers) ----
 
   getPlan(userId: string): Plan {
     const r = this.db.prepare("SELECT * FROM plans WHERE user_id = ?").get(userId) as Row | undefined;
-    if (!r) return { userId, wallet: null, tier: "free", balance: null, checkedAt: null, idleMinutes: null };
+    if (!r) return { userId, wallet: null, tier: "free", paidUntil: null, idleMinutes: null };
     return {
       userId,
       wallet: (r.wallet as string | null) ?? null,
       tier: r.tier as Plan["tier"],
-      balance: (r.balance as string | null) ?? null,
-      checkedAt: (r.checked_at as number | null) ?? null,
+      paidUntil: (r.paid_until as number | null) ?? null,
       idleMinutes: (r.idle_minutes as number | null) ?? null,
     };
   }
@@ -292,26 +311,37 @@ export class Store {
   setPlan(p: Plan): void {
     this.db
       .prepare(
-        "INSERT INTO plans (user_id, wallet, tier, balance, checked_at, idle_minutes) VALUES (?, ?, ?, ?, ?, ?) " +
-          "ON CONFLICT(user_id) DO UPDATE SET wallet = excluded.wallet, tier = excluded.tier, balance = excluded.balance, checked_at = excluded.checked_at, idle_minutes = excluded.idle_minutes",
+        "INSERT INTO plans (user_id, wallet, tier, paid_until, idle_minutes) VALUES (?, ?, ?, ?, ?) " +
+          "ON CONFLICT(user_id) DO UPDATE SET wallet = excluded.wallet, tier = excluded.tier, paid_until = excluded.paid_until, idle_minutes = excluded.idle_minutes",
       )
-      .run(p.userId, p.wallet, p.tier, p.balance, p.checkedAt, p.idleMinutes);
+      .run(p.userId, p.wallet, p.tier, p.paidUntil, p.idleMinutes);
   }
 
-  walletPlans(): Plan[] {
-    return (this.db.prepare("SELECT user_id FROM plans WHERE wallet IS NOT NULL").all() as Row[]).map((r) => this.getPlan(r.user_id as string));
+  getPayment(txHash: string): Payment | undefined {
+    const r = this.db.prepare("SELECT * FROM payments WHERE tx_hash = ?").get(txHash.toLowerCase()) as Row | undefined;
+    if (!r) return undefined;
+    return { txHash: r.tx_hash as string, userId: r.user_id as string, wallet: r.wallet as string, tier: r.tier as Payment["tier"], amount: r.amount as string, paidAt: r.paid_at as number, until: r.until as number };
   }
 
-  addNonce(nonce: string, userId: string, address: string, message: string, expiresAt: number): void {
-    this.db.prepare("DELETE FROM wallet_nonces WHERE expires_at < ?").run(Date.now());
+  addPayment(p: Payment): void {
+    this.db.prepare("INSERT INTO payments (tx_hash, user_id, wallet, tier, amount, paid_at, until) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .run(p.txHash.toLowerCase(), p.userId, p.wallet, p.tier, p.amount, p.paidAt, p.until);
+  }
+
+  payments(userId: string): Payment[] {
+    return (this.db.prepare("SELECT tx_hash FROM payments WHERE user_id = ? ORDER BY paid_at DESC").all(userId) as Row[]).map((r) => this.getPayment(r.tx_hash as string)!);
+  }
+
+  addNonce(nonce: string, userId: string, address: string, message: string, expiresAt: number, now = Date.now()): void {
+    this.db.prepare("DELETE FROM wallet_nonces WHERE expires_at < ?").run(now);
     this.db.prepare("INSERT INTO wallet_nonces (nonce, user_id, address, message, expires_at) VALUES (?, ?, ?, ?, ?)").run(nonce, userId, address, message, expiresAt);
   }
 
   /** Returns the nonce once and deletes it: a signature can be used a single time. */
-  takeNonce(nonce: string, userId: string): { address: string; message: string } | undefined {
+  takeNonce(nonce: string, userId: string, now = Date.now()): { address: string; message: string } | undefined {
     const r = this.db.prepare("SELECT * FROM wallet_nonces WHERE nonce = ? AND user_id = ?").get(nonce, userId) as Row | undefined;
     this.db.prepare("DELETE FROM wallet_nonces WHERE nonce = ?").run(nonce);
-    if (!r || (r.expires_at as number) < Date.now()) return undefined;
+    if (!r || (r.expires_at as number) < now) return undefined;
     return { address: r.address as string, message: r.message as string };
   }
 

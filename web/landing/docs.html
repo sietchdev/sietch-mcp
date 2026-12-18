@@ -67,6 +67,7 @@
     <tr><td class="k">sietch</td><td>Start and open the console. Options: <span class="k">--port</span>, <span class="k">--no-open</span>, <span class="k">--headed</span> (show the agent's browser window), <span class="k">--allow-shell</span>, <span class="k">--chrome &lt;path&gt;</span>.</td></tr>
     <tr><td class="k">sietch open</td><td>Open the console again, signed in.</td></tr>
     <tr><td class="k">sietch connect</td><td>Make a token and print client configs.</td></tr>
+    <tr><td class="k">sietch verify</td><td>Run a real agent session end to end (sign in, pause, resume, takeover, audit) and print PASS or FAIL. Keeps nothing.</td></tr>
     <tr><td class="k">sietch token [name]</td><td>Make another token.</td></tr>
   </table>
   <p class="note">On a Linux machine without a screen, Sietch prints the sign-in link instead of opening a browser. Reach the console with <span class="k">ssh -L 8787:localhost:8787 your-server</span> and open the link on your own computer.</p>

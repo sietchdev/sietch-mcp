@@ -32,3 +32,8 @@ jobs:
           curl -sf http://127.0.0.1:8799/healthz
           npx sietch token ci > /dev/null
           cat out.log | grep -v "key="
+      # an end-to-end agent session from the installed package: MCP client, real Chrome,
+      # sign in, pause, resume with the login kept, human takeover, audit trail
+      - name: sietch verify (real agent session, end to end)
+        shell: bash
+        run: cd "$RUNNER_TEMP/app" && npx sietch verify

@@ -8,7 +8,7 @@ import { Store } from "./store.js";
 import { ConsoleMailer, WebhookMailer, type Mailer } from "./auth/mailer.js";
 import { DeskOAuthProvider } from "./auth/provider.js";
 import { AuthStore } from "./auth/store.js";
-import { loadHolderConfig } from "./holder.js";
+import { loadPayConfig } from "./pay.js";
 import { Plans } from "./plans.js";
 
 export function makeAuth(cfg: Config, store: Store, mailer?: Mailer) {
@@ -31,7 +31,7 @@ export function makeRuntime(cfg: Config): DesktopRuntime {
 }
 
 export function makePlans(store: Store): Plans {
-  return new Plans(store, loadHolderConfig());
+  return new Plans(store, loadPayConfig());
 }
 
 export function makeEngine(cfg: Config, store: Store, runtime: DesktopRuntime, plans?: Plans): Engine {

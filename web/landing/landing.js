@@ -289,85 +289,63 @@ for (const b of document.querySelectorAll("[data-copy]")) {
   if (location.hash === "#tutorial") open();
 })();
 
-// plans by holding: fill in the thresholds, and let a wallet check its tier
+// paid plans: prices from plans.json, the hero CA bar, and paying from a wallet
 (() => {
   const status = document.getElementById("walletStatus");
-  const buttons = document.querySelectorAll("[data-wallet]");
-  if (!buttons.length) return;
-  let holder = null;
+  let cfg = null;
   const say = (html, err = false) => { if (!status) return; status.innerHTML = html; status.classList.toggle("err", err); };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  fetch("/site/holder.json").then((r) => (r.ok ? r.json() : null)).then((h) => {
-    if (!h) return;
-    holder = h;
-    // hero CA bar: the contract, once it is set
+  const ready = (c) => c && /^0x[0-9a-fA-F]{40}$/.test(c.payTo || "") && /^0x[0-9a-fA-F]{40}$/.test(c.payToken || "") && c.chainId && c.rpcUrl;
+
+  fetch("/site/plans.json").then((r) => (r.ok ? r.json() : null)).then((c) => {
+    if (!c) return;
+    cfg = c;
+    for (const el of document.querySelectorAll("[data-h]")) {
+      const k = el.dataset.h;
+      if (k === "symbol") el.textContent = "$" + c.symbol;
+      else if (k === "paySymbol") el.textContent = c.paySymbol;
+      else if (k === "proUsd" || k === "teamUsd") el.textContent = "$" + c[k];
+    }
+    // hero CA bar: the token contract, once it is set
     const caBar = document.querySelector(".ca-bar"), caAddr = document.getElementById("caAddr"), caCopy = document.getElementById("caCopy");
-    if (caBar && h.token && /^0x[0-9a-fA-F]{40}$/.test(h.token)) {
+    if (caBar && c.token && /^0x[0-9a-fA-F]{40}$/.test(c.token)) {
       caBar.classList.add("set");
-      caAddr.textContent = h.token;
-      caAddr.title = h.token;
+      caAddr.textContent = c.token;
+      caAddr.title = c.token;
       caCopy.hidden = false;
       caCopy.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(h.token); } catch { return; }
+        try { await navigator.clipboard.writeText(c.token); } catch { return; }
         caCopy.classList.add("done");
         setTimeout(() => caCopy.classList.remove("done"), 1600);
       });
     }
-    for (const el of document.querySelectorAll("[data-h]")) {
-      const k = el.dataset.h;
-      if (k === "symbol") el.textContent = "$" + h.symbol;
-      else if (k === "proUsd" || k === "teamUsd") el.textContent = "$" + h[k];
-    }
   }).catch(() => {});
 
-  const units = (raw, decimals) => {
-    const base = 10n ** BigInt(decimals);
-    return Number(raw / base) + Number(raw % base) / Number(base);
-  };
-  const tierOf = (usd, h) => (usd + 0.005 >= h.teamUsd ? "Team" : usd + 0.005 >= h.proUsd ? "Pro" : "Free");
-  // the token's price: fixed in holder.json, or the most liquid DexScreener pair
-  const priceOf = async (h) => {
-    if (Number(h.priceUsd) > 0) return Number(h.priceUsd);
-    const r = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + h.token);
-    if (!r.ok) throw new Error("price service answered " + r.status);
-    const pairs = ((await r.json()).pairs || []).filter((p) => (p.baseToken?.address || "").toLowerCase() === h.token.toLowerCase() && Number(p.priceUsd) > 0);
-    if (!pairs.length) throw new Error("no market price for $" + h.symbol + " yet");
-    pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
-    return Number(pairs[0].priceUsd);
-  };
-
-  async function check() {
+  async function pay(tier) {
     const eth = window.ethereum;
+    if (!ready(cfg)) return say("Payments open at launch. Until then everything runs on the free plan.");
     if (!eth) return say("No wallet found in this browser. Install MetaMask, Rabby or another wallet extension, then try again.", true);
-    if (!holder || !holder.token || !holder.chainId) {
-      return say("The <b>$" + esc(holder?.symbol || "SIETCH") + "</b> contract is not set on this site yet. Holding unlocks Pro and Team in your Sietch console as soon as it is.");
-    }
     try {
       say("Waiting for your wallet…");
-      const [address] = await eth.request({ method: "eth_requestAccounts" });
-      const chainHex = "0x" + Number(holder.chainId).toString(16);
+      const [from] = await eth.request({ method: "eth_requestAccounts" });
+      const chainHex = "0x" + Number(cfg.chainId).toString(16);
       try {
         await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: chainHex }] });
       } catch (e) {
-        if (e && e.code === 4902 && holder.rpcUrl) {
-          await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: chainHex, chainName: holder.chainName || "Chain " + holder.chainId, rpcUrls: [holder.rpcUrl], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 } }] });
+        if (e && e.code === 4902) {
+          await eth.request({ method: "wallet_addEthereumChain", params: [{ chainId: chainHex, chainName: cfg.chainName || "Chain " + cfg.chainId, rpcUrls: [cfg.rpcUrl], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, ...(cfg.explorer ? { blockExplorerUrls: [cfg.explorer] } : {}) }] });
         } else throw e;
       }
-      const data = "0x70a08231" + address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
-      const out = await eth.request({ method: "eth_call", params: [{ to: holder.token, data }, "latest"] });
-      const raw = BigInt(out && out !== "0x" ? out : "0x0");
-      const tokens = units(raw, holder.decimals);
-      const usd = tokens * (await priceOf(holder));
-      const tier = tierOf(usd, holder);
-      const amount = tokens.toLocaleString(undefined, { maximumFractionDigits: 2 });
-      const worth = "$" + usd.toLocaleString(undefined, { maximumFractionDigits: 2 });
-      const who = address.slice(0, 6) + "…" + address.slice(-4);
-      say(tier === "Free"
-        ? who + " holds " + amount + " $" + esc(holder.symbol) + " (" + worth + "). Pro starts at <b>$" + holder.proUsd + "</b>."
-        : who + " holds " + amount + " $" + esc(holder.symbol) + " (" + worth + "): that is <b>" + tier + "</b>. Run <b>npx sietch-mcp</b> and connect the same wallet in your console to unlock it.");
+      const usd = tier === "team" ? cfg.teamUsd : cfg.proUsd;
+      const units = BigInt(Math.round(usd * 100)) * 10n ** BigInt(cfg.payDecimals) / 100n;
+      const data = "0xa9059cbb" + cfg.payTo.toLowerCase().replace(/^0x/, "").padStart(64, "0") + units.toString(16).padStart(64, "0");
+      say("Confirm the $" + usd + " " + esc(cfg.paySymbol) + " payment in your wallet…");
+      const hash = await eth.request({ method: "eth_sendTransaction", params: [{ from, to: cfg.payToken, data }] });
+      const link = cfg.explorer ? ' <a href="' + esc(cfg.explorer.replace(/\/$/, "") + "/tx/" + hash) + '" target="_blank" rel="noopener">View it</a>.' : "";
+      say("Paid. In your Sietch console, connect the same wallet and press <b>Pay</b>, or paste this under <b>Paid already?</b>: <code>" + esc(hash) + "</code>." + link);
     } catch (e) {
-      say(e && e.code === 4001 ? "You closed the wallet request." : "Could not read the wallet: " + esc((e && e.message) || e), true);
+      say(e && e.code === 4001 ? "You closed the wallet request." : "Could not pay: " + esc((e && e.message) || e), true);
     }
   }
-  for (const b of buttons) b.addEventListener("click", check);
+  for (const b of document.querySelectorAll("[data-pay]")) b.addEventListener("click", () => pay(b.dataset.pay));
 })();

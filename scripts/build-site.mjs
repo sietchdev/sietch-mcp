@@ -9,7 +9,7 @@ const out = new URL("../site-dist/", import.meta.url);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(new URL("site/img/", out), { recursive: true });
 
-for (const f of ["landing.css", "landing.js", "docs.css", "docs.js", "favicon.svg", "mark.svg", "apple-touch-icon.png", "holder.json"]) cpSync(new URL(f, src), new URL(`site/${f}`, out));
+for (const f of ["landing.css", "landing.js", "docs.css", "docs.js", "favicon.svg", "mark.svg", "apple-touch-icon.png", "plans.json"]) cpSync(new URL(f, src), new URL(`site/${f}`, out));
 cpSync(new URL("img/usecases.webp", src), new URL("site/img/usecases.webp", out));
 cpSync(new URL("video/", src), new URL("site/video/", out), { recursive: true });
 cpSync(new URL("../../github/social-preview.png", src), new URL("site/og.png", out));

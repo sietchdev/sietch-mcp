@@ -5,6 +5,7 @@
  *   sietch open         open the console, signed in
  *   sietch token [name] make an API token for an agent
  *   sietch connect      show how to add it to Claude Code, Cursor, Claude Desktop
+ *   sietch verify       run a real agent session end to end and report what works
  */
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -12,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
-const VERSION = "0.1.0";
+const VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
 // node:sqlite needs Node 22.13+; say so plainly instead of a stack trace
 const [major = 0, minor = 0] = process.versions.node.split(".").map(Number);
@@ -200,6 +201,25 @@ async function main() {
     console.log("");
     return;
   }
+  if (cmd === "verify") {
+    const { verify } = await import("./verify.js");
+    console.log("");
+    console.log(`  ${c.gold("◆")} ${c.bold("Sietch verify")} ${c.dim(VERSION)}  ·  a real agent session, end to end`);
+    console.log(`  ${c.dim("Throwaway engine, real Chrome, a real MCP client over HTTP. Nothing is kept.")}`);
+    console.log("");
+    const r = await verify({
+      chromePath: opt("chrome"),
+      headed: has("headed"),
+      log: (k) => console.log(`  ${k.ok ? c.gold("✓") : c.red("✗")} ${k.name}  ${c.dim(`${k.detail} · ${k.ms} ms`)}`),
+    });
+    const passed = r.checks.filter((k) => k.ok).length;
+    console.log("");
+    console.log(`  ${r.ok ? c.gold("PASS") : c.red("FAIL")}  ${passed}/${r.checks.length} checks in ${(r.ms / 1000).toFixed(1)} s on ${process.platform}, Node ${process.versions.node}`);
+    console.log("");
+    if (has("json")) console.log(JSON.stringify({ version: VERSION, platform: process.platform, node: process.versions.node, ...r }, null, 2));
+    if (!r.ok) process.exitCode = 1;
+    return;
+  }
   if (cmd === "version" || has("version")) return void console.log(VERSION);
   console.log(`sietch ${VERSION}
 
@@ -209,6 +229,8 @@ async function main() {
   sietch open              Open the console, signed in
   sietch token [name]      Make an API token for an agent
   sietch connect [--name]  Show how to add Sietch to Claude Code, Cursor, Claude Desktop
+  sietch verify [--headed] Run a real agent session end to end: sign in, pause, resume,
+                           takeover, audit. Throwaway data; prints PASS or FAIL.
 
   Data lives in ${home} (set SIETCH_HOME to move it).`);
 }

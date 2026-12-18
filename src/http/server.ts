@@ -42,7 +42,7 @@ export interface AppOptions {
   localOnly?: boolean;
   /** Number of proxies in front of this server (for rate limits and client IPs). */
   trustProxy?: number;
-  /** Held-token plans; without it every account is on the free limits. */
+  /** Paid plans; without it every account is on the free limits. */
   plans?: Plans;
 }
 
@@ -310,11 +310,11 @@ export function createApp(engine: Engine, store: Store, opts: AppOptions) {
     });
   });
 
-  // ---- plans by holding the token: link a wallet, sign once, the balance sets the tier ----
+  // ---- paid plans: link a wallet by signature, then a payment from it sets the tier ----
   const plans = opts.plans;
   const planErr = (res: Response, e: unknown) => res.status(e instanceof PlanError ? e.status : 500).json({ error: (e as Error).message });
   api.get("/plan", auth(true), (req, res) => {
-    if (!plans) return void res.json({ tier: "free", wallet: null, token: { ready: false } });
+    if (!plans) return void res.json({ tier: "free", wallet: null, pay: { ready: false } });
     res.json(plans.view(req.user!.id));
   });
   api.post("/plan/wallet/challenge", auth(false), express.json({ limit: "4kb" }), (req, res) => {
@@ -332,6 +332,10 @@ export function createApp(engine: Engine, store: Store, opts: AppOptions) {
   api.delete("/plan/wallet", auth(false), (req, res) => {
     if (!plans) return void res.status(503).json({ error: "plans are off on this server" });
     res.json(plans.disconnect(req.user!.id));
+  });
+  api.post("/plan/payment", auth(false), express.json({ limit: "2kb" }), (req, res) => {
+    if (!plans) return void res.status(503).json({ error: "plans are off on this server" });
+    plans.claim(req.user!.id, String(req.body?.txHash ?? "")).then((v) => res.json(v), (e) => planErr(res, e));
   });
   api.put("/plan/idle", auth(false), express.json({ limit: "1kb" }), (req, res) => {
     if (!plans) return void res.status(503).json({ error: "plans are off on this server" });
@@ -368,7 +372,7 @@ export function createApp(engine: Engine, store: Store, opts: AppOptions) {
   // ---------- landing page (web/landing) ----------
   const siteDir = fileURLToPath(new URL("../../web/landing/", import.meta.url));
   const landingCsp =
-    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://api.dexscreener.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
   app.get("/docs", (_req, res) => {
     res.set("Content-Security-Policy", landingCsp).sendFile(join(siteDir, "docs.html"));
   });

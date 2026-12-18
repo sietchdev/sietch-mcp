@@ -35,7 +35,6 @@ export async function serve(cfg: Config, log: (line: string) => void = console.l
 
   await engine.reconcile();
   engine.startSweeper();
-  plans.start();
 
   const { server, close } = createApp(engine, store, {
     publicUrl: cfg.publicUrl,

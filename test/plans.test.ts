@@ -1,32 +1,43 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
-import { parseUnits, toHex, type Address } from "viem";
+import { getAddress, parseUnits, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { Engine } from "../src/engine/engine.js";
 import { createApp } from "../src/http/server.js";
 import { Store } from "../src/store.js";
 import { Plans } from "../src/plans.js";
-import { marketPriceReader, tierFor, type HolderConfig } from "../src/holder.js";
+import { tierForAmount, type PayConfig, type PaymentTx } from "../src/pay.js";
 import { FakeRuntime } from "./fake-runtime.js";
 import { AuthStore } from "../src/auth/store.js";
 import { DeskOAuthProvider } from "../src/auth/provider.js";
 import { MemoryMailer } from "../src/auth/mailer.js";
 
-const holder: HolderConfig = {
-  symbol: "SIETCH", token: "0x1111111111111111111111111111111111111111", chainId: 1, chainName: "test",
-  rpcUrl: "http://127.0.0.1:1", decimals: 18, proUsd: 60, teamUsd: 100, priceUsd: 0.001,
+const PAY_TO = getAddress("0x7980d6ecc9886d862b11ec59995a47667c41c0d1");
+const pay: PayConfig = {
+  symbol: "SIETCH", token: null, payTo: PAY_TO, chainId: 1, chainName: "test", rpcUrl: "http://127.0.0.1:1", explorer: "",
+  payToken: getAddress("0x1111111111111111111111111111111111111111"), paySymbol: "USDC", payDecimals: 6, proUsd: 50, teamUsd: 100, periodDays: 30,
 };
-// balances by wallet, instead of a chain
-const balances = new Map<string, bigint>();
-const reader = async (w: Address) => balances.get(w.toLowerCase()) ?? 0n;
+const DAY = 86_400_000;
+const usdc = (n: string) => parseUnits(n, 6);
+
+// transactions by hash, instead of a chain
+const txs = new Map<string, PaymentTx>();
+let n = 0;
+let clock = Date.UTC(2026, 11, 18);
+const txHash = () => ("0x" + (++n).toString(16).padStart(64, "0")) as Hex;
+const addTx = (from: Address, value: bigint, at = clock, to: Address = PAY_TO) => {
+  const h = txHash();
+  txs.set(h, { status: "success", at, transfers: [{ from, to, value }] });
+  return h;
+};
 
 let base: string, token: string, close: () => Promise<void>, store: Store, engine: Engine, plans: Plans, userId: string;
 
 beforeAll(async () => {
   store = new Store(":memory:");
-  plans = new Plans(store, holder, reader);
+  plans = new Plans(store, pay, async (h) => txs.get(h) ?? { status: "pending", at: 0, transfers: [] }, () => clock);
   engine = new Engine(store, new FakeRuntime(), { idlePauseMs: 20 * 60_000, dailyCallLimit: 1000, snapshotLimit: 1, auditRetentionDays: 7, takeoverMaxMs: 60_000, limitsFor: plans.limitsFor });
-  const user = store.createUser("holder");
+  const user = store.createUser("payer");
   userId = user.id;
   token = store.issueToken(user.id, "test");
   const probe = (await import("node:net")).createServer();
@@ -51,97 +62,95 @@ const api = async (path: string, init: RequestInit = {}) => {
   const r = await fetch(`${base}/api${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" } });
   return { status: r.status, body: (await r.json()) as Record<string, any> };
 };
+const claim = (txHash: string) => api("/plan/payment", { method: "POST", body: JSON.stringify({ txHash }) });
 
-async function link(account = privateKeyToAccount(generatePrivateKey()), signer = account) {
+async function link(account = privateKeyToAccount(generatePrivateKey())) {
   const c = await api("/plan/wallet/challenge", { method: "POST", body: JSON.stringify({ address: account.address }) });
   expect(c.status).toBe(200);
-  const signature = await signer.signMessage({ message: c.body.message });
-  return { nonce: c.body.nonce as string, signature, verify: () => api("/plan/wallet/verify", { method: "POST", body: JSON.stringify({ nonce: c.body.nonce, signature }) }) };
+  const signature = await account.signMessage({ message: c.body.message });
+  return api("/plan/wallet/verify", { method: "POST", body: JSON.stringify({ nonce: c.body.nonce, signature }) });
 }
 
-describe("plans by holding the token", () => {
-  it("maps the dollar value of a balance to tiers: $60 Pro, $100 Team", () => {
-    expect(tierFor(0n, holder, 0.001)).toBe("free");
-    expect(tierFor(parseUnits("59000", 18), holder, 0.001)).toBe("free"); // $59
-    expect(tierFor(parseUnits("60000", 18), holder, 0.001)).toBe("pro"); // $60
-    expect(tierFor(parseUnits("99000", 18), holder, 0.001)).toBe("pro"); // $99
-    expect(tierFor(parseUnits("100000", 18), holder, 0.001)).toBe("team"); // $100
-    // the same tokens drop a tier when the price halves
-    expect(tierFor(parseUnits("100000", 18), holder, 0.0005)).toBe("free");
+describe("paid plans", () => {
+  const me = privateKeyToAccount(generatePrivateKey());
+
+  it("prices: $50 buys Pro, $100 buys Team, less buys nothing", () => {
+    expect(tierForAmount(usdc("49.99"), pay)).toBe(null);
+    expect(tierForAmount(usdc("50"), pay)).toBe("pro");
+    expect(tierForAmount(usdc("99.99"), pay)).toBe("pro");
+    expect(tierForAmount(usdc("100"), pay)).toBe("team");
   });
 
-  it("reads the price from the most liquid DexScreener pair", async () => {
-    const t = holder.token!;
-    const fake = (async () => new Response(JSON.stringify({ pairs: [
-      { baseToken: { address: t.toLowerCase() }, priceUsd: "0.002", liquidity: { usd: 500 } },
-      { baseToken: { address: t }, priceUsd: "0.0031", liquidity: { usd: 90_000 } },
-      { baseToken: { address: "0x2222222222222222222222222222222222222222" }, priceUsd: "9", liquidity: { usd: 1e9 } },
-    ] }))) as unknown as typeof fetch;
-    expect(await marketPriceReader({ ...holder, priceUsd: null }, fake)()).toBe(0.0031);
-    const none = (async () => new Response(JSON.stringify({ pairs: null }))) as unknown as typeof fetch;
-    await expect(marketPriceReader({ ...holder, priceUsd: null }, none)()).rejects.toThrow(/No market price/);
-  });
-
-  it("starts free, with the free limits", async () => {
+  it("starts free, and a payment needs a linked wallet", async () => {
     const r = await api("/plan");
     expect(r.body.tier).toBe("free");
-    expect(r.body.token.ready).toBe(true);
-    const d = engine.desktopOf(store.getUser(userId)!);
-    expect(engine.limits(d)).toMatchObject({ snapshotLimit: 1, auditRetentionDays: 7, dailyCallLimit: 1000 });
-  });
-
-  it("a signed wallet that holds enough becomes Pro and lifts the limits", async () => {
-    const account = privateKeyToAccount(generatePrivateKey());
-    balances.set(account.address.toLowerCase(), parseUnits("75000", 18));
-    const { verify } = await link(account);
-    const r = await verify();
-    expect(r.status).toBe(200);
-    expect(r.body.tier).toBe("pro");
-    expect(r.body.wallet).toBe(account.address);
-    expect(r.body.balance).toBe("75000");
-    expect(r.body.valueUsd).toBe(75);
-    const d = engine.desktopOf(store.getUser(userId)!);
-    expect(engine.limits(d)).toMatchObject({ snapshotLimit: 10, auditRetentionDays: 30, dailyCallLimit: 10_000 });
-    expect((await engine.status(store.getUser(userId)!)).quota.limit).toBe(10_000);
+    expect(r.body.pay).toMatchObject({ ready: true, payTo: PAY_TO, proUsd: 50, teamUsd: 100, periodDays: 30 });
+    expect((await claim(addTx(me.address, usdc("50")))).status).toBe(409);
   });
 
   it("refuses a signature from another wallet, and a nonce used twice", async () => {
-    const owner = privateKeyToAccount(generatePrivateKey());
     const thief = privateKeyToAccount(generatePrivateKey());
-    const forged = await link(owner, thief);
-    expect((await forged.verify()).status).toBe(401);
-    expect((await forged.verify()).status).toBe(400); // the nonce is gone after one try
-    const good = await link(owner);
-    expect((await good.verify()).status).toBe(200);
-    expect((await good.verify()).status).toBe(400);
+    const c = await api("/plan/wallet/challenge", { method: "POST", body: JSON.stringify({ address: me.address }) });
+    const forged = await thief.signMessage({ message: c.body.message });
+    const send = () => api("/plan/wallet/verify", { method: "POST", body: JSON.stringify({ nonce: c.body.nonce, signature: forged }) });
+    expect((await send()).status).toBe(401);
+    expect((await send()).status).toBe(400);
+    expect((await link(me)).body.wallet).toBe(me.address);
   });
 
-  it("lets Pro pick an idle pause within its range, and free not at all", async () => {
-    const account = privateKeyToAccount(generatePrivateKey());
-    balances.set(account.address.toLowerCase(), parseUnits("60000", 18));
-    expect((await (await link(account)).verify()).body.tier).toBe("pro");
-    expect((await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: 2 }) })).status).toBe(400);
-    const ok = await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: 90 }) });
-    expect(ok.status).toBe(200);
-    expect((await engine.status(store.getUser(userId)!)).idlePauseAfterMinutes).toBe(90);
-    // disconnecting drops back to free and the default idle pause
-    expect((await api("/plan/wallet", { method: "DELETE" })).body.tier).toBe("free");
-    expect((await engine.status(store.getUser(userId)!)).idlePauseAfterMinutes).toBe(20);
-    expect((await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: 90 }) })).status).toBe(403);
-  });
-
-  it("a recheck drops the plan when the tokens are sold", async () => {
-    const account = privateKeyToAccount(generatePrivateKey());
-    balances.set(account.address.toLowerCase(), parseUnits("200000", 18));
-    expect((await (await link(account)).verify()).body.tier).toBe("team");
-    balances.set(account.address.toLowerCase(), 0n);
-    await plans.recheck(Date.now() + 7 * 60 * 60_000);
+  it("refuses payments that are not the linked wallet paying the Sietch wallet enough", async () => {
+    const other = privateKeyToAccount(generatePrivateKey());
+    expect((await claim(addTx(other.address, usdc("50")))).body.error).toMatch(/No USDC transfer/);
+    expect((await claim(addTx(me.address, usdc("50"), clock, getAddress("0x2222222222222222222222222222222222222222")))).status).toBe(400);
+    expect((await claim(addTx(me.address, usdc("20")))).body.error).toMatch(/Pro is 50/);
+    expect((await claim("not-a-hash")).status).toBe(400);
+    const reverted = txHash();
+    txs.set(reverted, { status: "reverted", at: clock, transfers: [{ from: me.address, to: PAY_TO, value: usdc("50") }] });
+    expect((await claim(reverted)).body.error).toMatch(/failed/);
+    expect((await claim(txHash())).status).toBe(202); // not on chain yet
     expect((await api("/plan")).body.tier).toBe("free");
   });
 
-  it("does not sign in when the token is not configured", async () => {
-    const off = new Plans(store, { ...holder, token: null }, reader);
-    expect(() => off.challenge(userId, privateKeyToAccount(generatePrivateKey()).address, "x")).toThrow(/not configured/);
-    expect(toHex("ok")).toBe("0x6f6b");
+  it("$50 from the linked wallet unlocks Pro for 30 days and lifts the limits", async () => {
+    const h = addTx(me.address, usdc("50"));
+    const r = await claim(h);
+    expect(r.status).toBe(200);
+    expect(r.body.tier).toBe("pro");
+    expect(r.body.paidUntil).toBe(new Date(clock + 30 * DAY).toISOString());
+    const d = engine.desktopOf(store.getUser(userId)!);
+    expect(engine.limits(d)).toMatchObject({ snapshotLimit: 10, auditRetentionDays: 30, dailyCallLimit: 10_000 });
+    // the same payment again changes nothing; on another account it is refused
+    expect((await claim(h)).body.paidUntil).toBe(new Date(clock + 30 * DAY).toISOString());
+    const other = store.createUser("other");
+    await expect(plans.claim(other.id, h)).rejects.toThrow(/already unlocked/);
+  });
+
+  it("paying again extends, Pro picks its idle pause, and the plan ends on time", async () => {
+    const start = clock;
+    clock += 10 * DAY;
+    const r = await claim(addTx(me.address, usdc("50")));
+    expect(r.body.paidUntil).toBe(new Date(start + 60 * DAY).toISOString());
+    expect((await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: 2 }) })).status).toBe(400);
+    expect((await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: 90 }) })).status).toBe(200);
+    expect((await engine.status(store.getUser(userId)!)).idlePauseAfterMinutes).toBe(90);
+    clock = start + 61 * DAY; // past the end
+    expect((await api("/plan")).body.tier).toBe("free");
+    expect((await engine.status(store.getUser(userId)!)).idlePauseAfterMinutes).toBe(20);
+    expect((await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: 90 }) })).status).toBe(403);
+    // an old payment cannot restart a plan
+    expect((await claim(addTx(me.address, usdc("50"), clock - 31 * DAY))).body.error).toMatch(/older than one plan period/);
+  });
+
+  it("$100 buys Team, and what was paid stays with the account when the wallet is unlinked", async () => {
+    const r = await claim(addTx(me.address, usdc("100")));
+    expect(r.body.tier).toBe("team");
+    expect(engine.limits(engine.desktopOf(store.getUser(userId)!))).toMatchObject({ snapshotLimit: 50, dailyCallLimit: 100_000 });
+    const off = await api("/plan/wallet", { method: "DELETE" });
+    expect(off.body).toMatchObject({ tier: "team", wallet: null });
+  });
+
+  it("does not take payments before they are set up", async () => {
+    const closed = new Plans(store, { ...pay, payToken: null }, async () => ({ status: "pending", at: 0, transfers: [] }));
+    await expect(closed.claim(userId, txHash())).rejects.toThrow(/not open/);
   });
 });

@@ -1,0 +1,15 @@
+{
+  "symbol": "SIETCH",
+  "token": "",
+  "payTo": "0x7980d6ecc9886d862b11ec59995a47667c41c0d1",
+  "chainId": 0,
+  "chainName": "",
+  "rpcUrl": "",
+  "explorer": "",
+  "payToken": "",
+  "paySymbol": "USDC",
+  "payDecimals": 6,
+  "proUsd": 50,
+  "teamUsd": 100,
+  "periodDays": 30
+}
