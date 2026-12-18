@@ -31,7 +31,8 @@ process.emitWarning = ((w: string | Error, ...rest: unknown[]) => {
 const home = resolve(process.env.SIETCH_HOME ?? join(homedir(), ".sietch"));
 const stateFile = join(home, "server.json");
 const args = process.argv.slice(2);
-const cmd = args[0] && !args[0].startsWith("-") ? args.shift()! : "start";
+const flagCmd = args.find((a) => ["--help", "-h", "--version", "-v"].includes(a));
+const cmd = args[0] && !args[0].startsWith("-") ? args.shift()! : flagCmd === "--help" || flagCmd === "-h" ? "help" : flagCmd ? "version" : "start";
 const opt = (name: string) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? (args[i + 1] ?? "") : undefined;
@@ -220,7 +221,7 @@ async function main() {
     if (!r.ok) process.exitCode = 1;
     return;
   }
-  if (cmd === "version" || has("version")) return void console.log(VERSION);
+  if (cmd === "version") return void console.log(VERSION);
   console.log(`sietch ${VERSION}
 
   sietch [start] [--port 8787] [--no-open] [--headed] [--allow-shell] [--chrome <path>]
