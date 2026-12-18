@@ -1,0 +1,11 @@
+node_modules
+.data
+.env
+.env.local
+*.log
+site-dist/
+dist/
+*.tgz
+web/art-src/
+.playwright-mcp/
+.claude/

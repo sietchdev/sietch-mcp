@@ -1,0 +1,72 @@
+{
+  "name": "sietch-mcp",
+  "version": "0.1.0",
+  "description": "A persistent desktop for your AI agents, on your own machine, driven over MCP.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "user:create": "tsx scripts/create-user.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "sietch": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^5.3.0",
+    "playwright-core": "^1.66.1",
+    "ws": "^8.23.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "bin": {
+    "sietch": "dist/cli.js",
+    "sietch-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "web/landing/index.html",
+    "web/landing/docs.html",
+    "web/landing/landing.css",
+    "web/landing/landing.js",
+    "web/landing/docs.css",
+    "web/landing/docs.js",
+    "web/landing/favicon.svg",
+    "web/landing/img/usecases.webp",
+    "desktop",
+    "web/landing/mark.svg",
+    "web/landing/apple-touch-icon.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "ai-agents",
+    "desktop",
+    "browser",
+    "automation"
+  ],
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "homepage": "https://sietch.works",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sietchdev/sietch-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sietchdev/sietch-mcp/issues"
+  }
+}

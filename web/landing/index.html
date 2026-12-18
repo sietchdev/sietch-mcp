@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sietch · a desktop for every agent</title>
+<meta name="description" content="Sietch keeps a desktop running for your AI agents on your own machine. They drive it over MCP; you watch live and take over any time. Windows, macOS, Linux.">
+<meta property="og:title" content="Sietch · a desktop for every agent">
+<meta property="og:description" content="A persistent desktop your agents drive over MCP, on your own machine. npx sietch-mcp">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0a09">
+<link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+<meta name="description" content="A persistent Linux desktop your AI agents drive over MCP. Browser, files and shell that stay between sessions. Watch live and take over any time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Inter:wght@300..600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/site/landing.css">
+<link rel="preload" as="image" href="/site/img/usecases.webp?v=4">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5c.6 4.6 2.9 6.9 9.5 9.5-6.6 2.6-8.9 4.9-9.5 9.5-.6-4.6-2.9-6.9-9.5-9.5 6.6-2.6 8.9-4.9 9.5-9.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5v-7a1.5 1.5 0 0 1 3 0V12m0-5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3.3 15.4a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.5 7"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6.5a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m7 9 3 3-3 3M12.5 15H17"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 4.5 6v5.6c0 4.6 3.2 8.4 7.5 9.6 4.3-1.2 7.5-5 7.5-9.6V6z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 3.5V8h4.5M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20.5V16h-4.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9.5 9.5h5v5h-5zM9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9h3.5M2.5 15h3.5M18 9h3.5M18 15h3.5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14.5 8.5l2 2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+    <symbol id="i-hook" viewBox="0 0 24 24"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><circle cx="12" cy="6" r="2.5"/><path d="M8.5 17H15.5M10.8 8.2 7.2 14.8M13.2 8.2l3.6 6.6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 40 40"><defs><linearGradient id="sm-a" gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="24" y2="37"><stop offset="0" stop-color="#c4cad4"/><stop offset="0.4" stop-color="#d8c8cc"/><stop offset="0.7" stop-color="#f05a40"/><stop offset="1" stop-color="#ec3127"/></linearGradient><radialGradient id="sm-b" gradientUnits="userSpaceOnUse" cx="37" cy="17" r="15"><stop offset="0" stop-color="#ffb81f"/><stop offset="0.5" stop-color="#fa8d22" stop-opacity="0.8"/><stop offset="1" stop-color="#f46a2c" stop-opacity="0"/></radialGradient><mask id="sm-m" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><rect width="40" height="40" fill="#fff"/><path d="M18.7 8.4 H21.3 V15.4 C21.3 20.6 26.6 24.4 35.4 27.6 L40 29 V40 H0 V29 L4.6 27.6 C13.4 24.4 18.7 20.6 18.7 15.4 Z" fill="#000"/></mask></defs><g mask="url(#sm-m)"><circle cx="20" cy="20" r="17" fill="url(#sm-a)"/><circle cx="20" cy="20" r="17" fill="url(#sm-b)"/></g><path d="M20 19.4 C20.6 25.2 25.6 30.6 29.6 34.1 A17 17 0 0 1 10.4 34.1 C14.4 30.6 19.4 25.2 20 19.4 Z" fill="url(#sm-a)"/></symbol>
+  </defs>
+</svg>
+
+<nav class="dots" aria-label="Slides"></nav>
+
+<!-- 1 · HERO -->
+<!-- one background for every slide: it stays put while their content moves -->
+<div class="still-bg" aria-hidden="true">
+  <div class="fill"></div>
+  <div class="stage"><img class="art" src="/site/img/usecases.webp?v=4" alt="" width="3630" height="1512"></div>
+</div>
+
+<section class="slide still" id="top" data-art="hero" aria-label="Sietch">
+  <div class="stage">
+    <div class="scrim" style="left:760px;top:180px;width:1060px;height:520px"></div>
+
+    <header class="nav" data-a="fade">
+      <a class="brand" href="#top"><svg class="mark"><use href="#i-mark"/></svg>Sietch</a>
+      <div class="links"><a href="#console">Product</a><a href="#uses">Use cases</a><a href="#connect">Integrations</a><a href="#pricing">Pricing</a><a href="#faq">Docs</a></div>
+      <div class="right"><a href="/console">Login</a><a class="cta" href="/console">Open console</a></div>
+    </header>
+
+    <div class="pill" style="top:197px" data-a><svg class="ico"><use href="#i-spark"/></svg>24/7 desktops for AI agents</div>
+    <h1 class="title" style="top:297px" data-words>
+      <span class="ln">A computer that stays</span>
+      <span class="ln">on for every agent</span>
+    </h1>
+    <p class="sub" style="top:508px;width:1000px" data-a="up">A desktop on your own machine that your agents drive over MCP.</p>
+    <button class="btn copycmd" style="left:942px;top:584px" data-copy="npx sietch-mcp" data-a="up" aria-label="Copy install command"><span class="mono">npx sietch-mcp</span><svg class="ico" style="width:22px;height:22px"><use href="#i-copy"/></svg></button>
+    <a class="btn" style="left:1271px;top:584px" href="#console" data-a="up"><svg class="ico" style="width:24px;height:24px"><use href="#i-play"/></svg>Watch a live desktop</a>
+
+    <p class="oses" style="top:672px" data-a="up">Windows · macOS · Linux &nbsp;·&nbsp; needs Node.js 22 and Chrome or Edge</p>
+
+    <!-- the console, live -->
+    <div class="app" style="left:569px;top:728px;width:1438px;height:740px" data-a="rise">
+      <aside class="side">
+        <div class="brand" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:10px"><svg class="mark"><use href="#i-mark"/></svg>Sietch</span><svg class="ico" style="width:20px;height:20px;color:#8f877c"><use href="#i-panel"/></svg></div>
+        <div class="search"><svg class="ico"><use href="#i-search"/></svg>Search…<kbd>⌘K</kbd></div>
+        <div class="grp">Overview</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-home"/></svg>Home</div>
+        <div class="nav-i on"><svg class="ico"><use href="#i-monitor"/></svg>Live view</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-list"/></svg>Audit trail</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-camera"/></svg>Snapshots</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-hand"/></svg>Help requests</div>
+        <div class="grp">Desktops <span class="plus">+</span></div>
+        <div class="nav-i on" style="box-shadow:inset 3px 0 0 var(--gold)"><svg class="ico"><use href="#i-window"/></svg>research-01<span class="st"></span></div>
+        <div class="nav-i"><svg class="ico"><use href="#i-window"/></svg>billing-bot<span class="st"></span></div>
+        <div class="nav-i"><svg class="ico"><use href="#i-window"/></svg>qa-runner<span class="st off"></span></div>
+        <div class="nav-i"><svg class="ico"><use href="#i-window"/></svg>ops-agent<span class="st off"></span></div>
+      </aside>
+      <div class="top">
+        <span class="crumb">Desktops<i>/</i>research-01<i>/</i><b>Live view</b></span>
+        <span style="margin-left:auto" class="iconbtn"><svg class="ico"><use href="#i-camera"/></svg></span>
+        <span class="iconbtn"><svg class="ico"><use href="#i-bell"/></svg></span>
+        <span class="chipbtn">Take control <svg class="ico" style="width:16px;height:16px"><use href="#i-hand"/></svg></span>
+        <span class="avatar"></span><svg class="ico" style="width:16px;height:16px;color:#8f877c"><use href="#i-chev-d"/></svg>
+      </div>
+      <div class="toolbar" style="left:282px;right:34px;top:92px;height:56px;font-size:19px">
+        <svg class="ico" style="width:20px;height:20px;color:#bdb5aa"><use href="#i-left"/></svg>research-01 <span class="tag ok">RUNNING</span>
+        <span style="margin-left:auto;font:400 16px var(--sans);color:#a39b90;display:flex;align-items:center;gap:8px"><svg class="ico" style="width:16px;height:16px"><use href="#i-refresh"/></svg>Agent active · 2s ago</span>
+        <span class="chipbtn" style="height:36px;font-size:15px">Snapshot</span><span class="chipbtn" style="height:36px;font-size:15px"><svg class="ico" style="width:14px;height:14px"><use href="#i-pause"/></svg>Pause</span>
+      </div>
+      <div class="screen" id="heroScreen" style="left:282px;top:166px;width:842px;height:600px">
+        <div class="bar"><i></i><i></i><i></i><div class="url">https://dashboard.example.com/billing/invoices</div></div>
+        <div class="page">
+          <h4>Invoices · December</h4>
+          <div class="muted">Last synced by the agent at 09:41</div>
+          <div class="kpis">
+            <div class="kpi"><span>Open</span><b>$18,420</b></div>
+            <div class="kpi"><span>Paid this month</span><b>$96,310</b></div>
+            <div class="kpi"><span>Overdue</span><b>3</b></div>
+          </div>
+          <div class="chart"><svg viewBox="0 0 780 150" preserveAspectRatio="none"><path d="M0 120 C80 110 120 70 200 80 S330 40 400 60 520 30 600 44 700 18 780 24" fill="none" stroke="#d89a4c" stroke-width="3"/><path d="M0 120 C80 110 120 70 200 80 S330 40 400 60 520 30 600 44 700 18 780 24 V150 H0Z" fill="rgba(233,180,108,.14)"/></svg></div>
+          <div class="rows" id="heroRows">
+            <div>INV-2041 · Northwind · $4,200 <span style="margin-left:auto;color:#16a34a">Paid</span></div>
+            <div>INV-2042 · Acme Corp · $1,980 <span style="margin-left:auto;color:#d97706">Open</span></div>
+            <div>INV-2043 · Globex · $7,240 <span style="margin-left:auto;color:#dc2626">Overdue</span></div>
+          </div>
+        </div>
+        <div class="cursor" id="heroCursor" style="left:420px;top:300px"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 3l7 18 2.5-7.5L21 11z" fill="#fff" stroke="#14110e" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lbl">agent</span></div>
+        <div class="click" id="heroClick"></div>
+      </div>
+      <div class="audit" style="left:1140px;top:166px;width:264px;height:600px">
+        <h5><svg class="ico" style="width:20px;height:20px;color:var(--gold)"><use href="#i-list"/></svg>Audit trail<span class="live">LIVE</span></h5>
+        <div class="log" id="heroLog"></div>
+      </div>
+    </div>
+    <div class="float-chip" style="left:1932px;top:906px" data-a="fade"><span class="dot"><svg class="ico"><use href="#i-hand"/></svg></span>Human takeover</div>
+    <div class="float-chip" style="left:438px;top:1176px;animation-delay:-3s" data-a="fade"><span class="dot"><svg class="ico"><use href="#i-link"/></svg></span>Any MCP client</div>
+    <div class="hero-fade"></div>
+    <div class="clients" data-a="fade" aria-label="Works with Claude, ChatGPT, Cursor, Codex, VS Code, Windsurf, Zed, Claude Code, Gemini, Cline">
+      <div class="track" aria-hidden="true"><div class="set"><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>Codex</span><span>VS Code</span><span>Windsurf</span><span>Zed</span><span>Claude Code</span><span>Gemini</span><span>Cline</span></div><div class="set"><span>Claude</span><span>ChatGPT</span><span>Cursor</span><span>Codex</span><span>VS Code</span><span>Windsurf</span><span>Zed</span><span>Claude Code</span><span>Gemini</span><span>Cline</span></div></div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- 2 · CONSOLE -->
+<section class="slide still" id="console" data-art="console" aria-label="Live console">
+  <div class="stage">
+    <div class="pill mono" style="top:112px" data-a><svg class="ico" style="color:var(--gold)"><use href="#i-spark"/></svg>THE LIVE CONSOLE</div>
+    <h2 class="title" style="top:192px;font-size:110px;line-height:104px" data-words>
+      <span class="ln">Watch your agent work</span>
+      <span class="ln">and step in any time</span>
+    </h2>
+    <p class="sub" style="top:420px;width:1200px" data-a="up">Every click, keystroke and page lands on one record. Codes and passwords never do.</p>
+
+    <div class="win" style="left:490px;top:533px;width:1597px;height:960px" data-a="rise">
+      <aside class="side">
+        <div class="brand" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:10px"><svg class="mark"><use href="#i-mark"/></svg>Sietch</span><svg class="ico" style="width:22px;height:22px;color:#8f877c"><use href="#i-panel"/></svg></div>
+        <div class="search" style="height:46px;font-size:17px"><svg class="ico"><use href="#i-search"/></svg>Search…<kbd>⌘K</kbd></div>
+        <div class="grp">Overview</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-home"/></svg>Home</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-monitor"/></svg>Live view</div>
+        <div class="nav-i on"><svg class="ico" style="color:var(--gold)"><use href="#i-branch"/></svg>Sessions</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-key"/></svg>Credentials</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-camera"/></svg>Snapshots</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-trend"/></svg>Usage</div>
+        <div class="grp" style="margin-top:28px">Desktops</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-window"/></svg>research-01</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-window"/></svg>billing-bot</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-window"/></svg>qa-runner</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-window"/></svg>ops-agent</div>
+        <div class="grp" style="margin-top:150px">Tools</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-link"/></svg>MCP endpoint</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-key"/></svg>API tokens</div>
+        <div class="nav-i"><svg class="ico"><use href="#i-hook"/></svg>Webhooks</div>
+      </aside>
+      <div class="main">
+        <div class="head"><span class="crumb">Desktops<i>/</i>research-01<i>/</i>Sessions<i>/</i><b>Monthly billing check</b></span><span class="tag">LIVE</span>
+          <span style="margin-left:auto" class="iconbtn"><svg class="ico"><use href="#i-gear"/></svg></span><span class="iconbtn"><svg class="ico"><use href="#i-info"/></svg></span></div>
+        <div class="toolbar"><svg class="ico" style="width:22px;height:22px;color:#bdb5aa"><use href="#i-left"/></svg>Monthly billing check
+          <span style="margin-left:auto" class="chipbtn">Replay</span><span class="chipbtn gold">Take control</span><svg class="ico" style="width:22px;height:22px;color:#bdb5aa"><use href="#i-dots"/></svg></div>
+        <div class="dotgrid"></div>
+      </div>
+      <!-- flow, in window coordinates (window starts at 490,533) -->
+      <svg class="wires" width="1597" height="960" style="position:absolute;left:0;top:0">
+        <g id="flowWires">
+          <path d="M530 495 H583"/>
+          <path d="M772 495 H800 V350 H850"/>
+          <path d="M772 495 H800 V625 H850"/>
+          <path d="M1036 350 H1064 V485 H1092"/>
+          <path d="M1036 625 H1064 V505 H1092"/>
+          <path d="M1293 495 H1350"/>
+          <path d="M1036 640 H1064 V740 H1090" class="okw"/>
+          <path d="M1193 572 V630"/>
+        </g>
+        <g id="flowLive">
+          <path class="flow" d="M530 495 H583"/>
+          <path class="flow" d="M772 495 H800 V350 H850"/>
+          <path class="flow" d="M1036 350 H1064 V485 H1092"/>
+          <path class="flow" d="M1293 495 H1350"/>
+          <path class="flow okw" d="M1036 640 H1064 V740 H1090"/>
+        </g>
+      </svg>
+      <div class="zoom" style="left:1430px;top:195px"><span>−</span>LIVE<span>+</span></div>
+      <div class="node hot" data-step="0" style="left:328px;top:445px;width:202px;height:104px"><b><svg class="ico"><use href="#i-bolt"/></svg>Trigger</b>Agent connects over MCP</div>
+      <div class="node" data-step="1" style="left:586px;top:456px;width:186px;height:80px"><b><svg class="ico"><use href="#i-branch"/></svg>Check</b>Signed in?</div>
+      <div class="lbl-chip" style="left:764px;top:405px">Yes</div>
+      <div class="lbl-chip" style="left:758px;top:553px">No</div>
+      <div class="node" data-step="2" style="left:852px;top:307px;width:184px;height:102px"><b><svg class="ico"><use href="#i-globe"/></svg>Browse</b>Open billing dashboard</div>
+      <div class="node" data-step="2" style="left:852px;top:574px;width:184px;height:102px"><b><svg class="ico"><use href="#i-key"/></svg>Sign in</b>Saved session expired</div>
+      <div class="node" data-step="3" style="left:1093px;top:420px;width:200px;height:152px"><b><svg class="ico"><use href="#i-user"/></svg>Ask a human</b>2FA code needed<div class="acts"><span class="yes">Answer</span><span>Decline</span></div></div>
+      <div class="node" data-step="4" style="left:1350px;top:456px;width:186px;height:80px"><b><svg class="ico"><use href="#i-file"/></svg>Write</b>~/reports/dec.csv</div>
+      <div class="lbl-chip" style="left:1145px;top:345px;gap:6px"><span style="width:12px;height:12px;border-radius:50%;background:#9ad7ff;display:inline-block"></span>you · via console</div>
+      <div class="node" style="left:1174px;top:632px;width:40px;height:40px;padding:0;display:grid;place-items:center"><svg class="ico" style="width:20px;height:20px;color:#a39b90"><use href="#i-info"/></svg></div>
+      <div class="success" id="flowOk" style="left:1090px;top:723px"><svg class="ico"><use href="#i-check"/></svg>Session complete · 41 actions · 6m 12s</div>
+    </div>
+    <div class="feat-bar" style="left:736px;top:1344px;width:1104px" data-a="up">[ LIVE SCREEN ] <i>·</i> [ ONE-CLICK TAKEOVER ] <i>·</i> [ AUDIT TRAIL ] <i>·</i> [ SNAPSHOTS ]</div>
+  </div>
+</section>
+
+<!-- 3 · USE CASES -->
+<section class="slide still" id="uses" data-art="usecases" aria-label="Use cases">
+  <div class="stage">
+    <div class="pill" style="top:135px" data-a><svg class="ico" style="color:var(--gold)"><use href="#i-star"/></svg>Use cases</div>
+    <h2 class="title" style="top:226px;font-size:106px;line-height:100px" data-words>
+      <span class="ln">A desktop for every</span>
+      <span class="ln">long-running job</span>
+    </h2>
+    <p class="sub" style="top:455px;width:700px" data-a="up">Agents keep their browser, files and sign-ins, so work picks up where it stopped.</p>
+
+    <svg class="uc-links" viewBox="0 0 2576 1449" aria-hidden="true">
+      <g class="ln-faint">
+        <path d="M870 746 Q912 718 965 718"/><path d="M966 920 Q1012 920 1040 893"/>
+        <path d="M1520 893 Q1562 865 1607 865"/><path d="M1606 1067 Q1668 1067 1700 1040"/>
+      </g>
+      <g class="ln-main">
+        <path d="M855 746 H905 Q965 746 965 806 V833 Q965 893 1025 893 H1075"/>
+        <path d="M1122 718 H1238 Q1288 718 1288 768 V810"/>
+        <path d="M1501 893 H1545 Q1605 893 1605 953 V978 Q1605 1038 1665 1038 H1720"/>
+        <path d="M1288 975 V1017 Q1288 1067 1338 1067 H1477"/>
+      </g>
+      <g class="ln-flow">
+        <path d="M855 746 H905 Q965 746 965 806 V833 Q965 893 1025 893 H1075"/>
+        <path d="M1122 718 H1238 Q1288 718 1288 768 V810"/>
+        <path d="M1501 893 H1545 Q1605 893 1605 953 V978 Q1605 1038 1665 1038 H1720"/>
+        <path d="M1288 975 V1017 Q1288 1067 1338 1067 H1477"/>
+      </g>
+      <g class="ln-port">
+        <circle cx="855" cy="746" r="8"/><circle cx="1288" cy="810" r="8"/><circle cx="1075" cy="893" r="8"/>
+        <circle cx="1501" cy="893" r="8"/><circle cx="1720" cy="1038" r="8"/><circle cx="1288" cy="975" r="8"/>
+      </g>
+    </svg>
+    <div class="uc" style="left:430px;top:665px;width:424px;height:158px"><div class="hd"><span class="bul"><svg class="ico"><use href="#i-bolt"/></svg></span>Trigger<span class="more">⋮</span></div><div class="bd"><b>Agent calls desktop_browser</b><span>From Claude, Cursor or any MCP client</span></div></div>
+    <div class="mini" style="left:965px;top:694px;width:156px"><svg class="ico"><use href="#i-refresh"/></svg>resume</div>
+    <div class="mini" style="left:810px;top:895px;width:156px"><span class="ok"><svg class="ico"><use href="#i-check"/></svg></span>signed in</div>
+    <div class="uc" style="left:1075px;top:814px;width:425px;height:156px"><div class="hd"><span class="bul"><svg class="ico"><use href="#i-globe"/></svg></span>Browse<span class="more">⋮</span></div><div class="bd"><b>Read the billing dashboard</b><span>Cookies kept from last week's session</span></div></div>
+    <div class="mini" style="left:1607px;top:840px;width:163px"><svg class="ico"><use href="#i-file"/></svg>files</div>
+    <div class="mini" style="left:1477px;top:1042px;width:129px"><span class="ok"><svg class="ico"><use href="#i-check"/></svg></span>audit</div>
+    <div class="uc" style="left:1720px;top:959px;width:426px;height:156px"><div class="hd"><span class="bul"><svg class="ico"><use href="#i-user"/></svg></span>Hand-off<span class="more">⋮</span></div><div class="bd"><b>Ask a human for the 2FA code</b><span>request_human, then submit_code</span></div></div>
+
+    <div class="dept on" style="left:233px"><b><svg class="ico"><use href="#i-globe"/></svg>Browser research</b><span>Logged-in sites, tabs kept for weeks</span></div>
+    <div class="dept" style="left:660px"><b><svg class="ico"><use href="#i-trend"/></svg>Dashboard checks</b><span>Read numbers, export a CSV, report</span></div>
+    <div class="dept" style="left:1088px"><b><svg class="ico"><use href="#i-term"/></svg>Long builds &amp; tests</b><span>Keeps running after your laptop sleeps</span></div>
+    <div class="dept" style="left:1515px"><b><svg class="ico"><use href="#i-code"/></svg>Portals without APIs</b><span>Fill forms, download every receipt</span></div>
+    <div class="dept" style="left:1943px"><b><svg class="ico"><use href="#i-monitor"/></svg>Linux desktop apps</b><span>Click and type into any GUI app</span></div>
+  </div>
+</section>
+
+<!-- 4 · CONNECT -->
+<section class="slide still" id="connect" data-art="connect" aria-label="Integrations">
+  <div class="stage">
+    <div class="pill" style="top:104px" data-a><svg class="ico" style="color:var(--gold)"><use href="#i-gear"/></svg>MCP &amp; runtime</div>
+    <h2 class="title" style="top:178px;font-size:110px;line-height:100px" data-words>
+      <span class="ln">Plug in from every</span>
+      <span class="ln">agent you already use</span>
+    </h2>
+    <p class="sub" style="top:405px;width:760px" data-a="up">One MCP endpoint with sign-in built in. Thirteen tools for the screen, browser, files, shell and people.</p>
+
+    <div class="hubpanel" style="left:565px;top:548px;width:1446px;height:920px" data-a="rise">
+      <div class="grid"></div>
+      <svg class="roads" width="1446" height="920" style="position:absolute;left:0;top:0">
+        <!-- panel coordinates: hub centre at (723, 320) -->
+        <path id="rd1" d="M470 175 C560 175 560 290 650 290"/>
+        <path id="rd2" d="M976 175 C886 175 886 290 796 290"/>
+        <path id="rd3" d="M470 440 C560 440 560 350 650 350"/>
+        <path id="rd4" d="M976 440 C886 440 886 350 796 350"/>
+        <path id="rd5" d="M723 170 V230"/>
+        <path id="rd6" d="M330 320 H646"/>
+        <path id="rd7" d="M1116 320 H800"/>
+        <path id="rd8" d="M723 410 C723 470 650 470 650 560"/>
+        <path id="rd9" d="M723 410 C723 470 796 470 796 560"/>
+        <g id="roadLines"></g>
+        <g id="roadDots"></g>
+      </svg>
+      <div class="hex" style="left:646px;top:234px">
+        <svg viewBox="0 0 154 172"><defs><linearGradient id="hx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a16"/><stop offset="1" stop-color="#1a130b"/></linearGradient></defs><path d="M77 4 148 45v82L77 168 6 127V45Z" fill="url(#hx)" stroke="#e9b46c" stroke-width="3"/><path d="M77 4 148 45v82L77 168 6 127V45Z" fill="none" stroke="rgba(255,200,120,.35)" stroke-width="14" style="filter:blur(10px)"/></svg>
+        <span>Sietch<br>Desktop<br>Engine</span>
+      </div>
+      <div class="grpbox" style="left:547px;top:32px"><h6>Agents</h6><ul>
+        <li><i style="background:#e9a37a">C</i>Claude</li><li><i style="background:#c9d3cf">G</i>ChatGPT</li>
+        <li><i style="background:#d8d4cc">Cu</i>Cursor</li><li><i style="background:#a5b4fc">Cx</i>Codex</li></ul></div>
+      <div class="grpbox" style="left:118px;top:107px"><h6>Screen &amp; input</h6><ul>
+        <li><svg class="ico" style="color:var(--gold)"><use href="#i-camera"/></svg><code>screenshot</code></li><li><svg class="ico" style="color:var(--gold)"><use href="#i-hand"/></svg><code>click</code></li>
+        <li><svg class="ico" style="color:var(--gold)"><use href="#i-term"/></svg><code>type</code></li><li><svg class="ico" style="color:var(--gold)"><use href="#i-list"/></svg><code>ui tree</code></li></ul></div>
+      <div class="grpbox" style="left:977px;top:107px"><h6>Browser &amp; files</h6><ul>
+        <li><svg class="ico" style="color:var(--gold)"><use href="#i-globe"/></svg><code>browser</code></li><li><svg class="ico" style="color:var(--gold)"><use href="#i-file"/></svg><code>file</code></li>
+        <li><svg class="ico" style="color:var(--gold)"><use href="#i-term"/></svg><code>shell</code></li><li><svg class="ico" style="color:var(--gold)"><use href="#i-camera"/></svg><code>snapshot</code></li></ul></div>
+      <div class="grpbox" style="left:118px;top:373px"><h6>Runtime</h6><ul>
+        <li><svg class="ico" style="color:var(--gold)"><use href="#i-cpu"/></svg>Docker</li><li><svg class="ico" style="color:var(--gold)"><use href="#i-globe"/></svg>Chromium</li>
+        <li><svg class="ico" style="color:var(--gold)"><use href="#i-monitor"/></svg>noVNC</li><li><svg class="ico" style="color:var(--gold)"><use href="#i-db"/></svg>SQLite</li></ul></div>
+      <div class="grpbox" style="left:977px;top:373px"><h6>People in the loop</h6><ul>
+        <li><svg class="ico" style="color:var(--gold)"><use href="#i-hand"/></svg>Takeover</li><li><svg class="ico" style="color:var(--gold)"><use href="#i-msg"/></svg>Ask human</li>
+        <li><svg class="ico" style="color:var(--gold)"><use href="#i-key"/></svg>2FA codes</li><li><svg class="ico" style="color:var(--gold)"><use href="#i-list"/></svg>Audit</li></ul></div>
+    </div>
+    <div class="fcard" style="left:627px" data-a="up"><b><svg class="ico"><use href="#i-clock"/></svg>Pause when idle</b><span>Desktops sleep after 20 quiet minutes and wake on the next call.</span></div>
+    <div class="fcard" style="left:1075px" data-a="up"><b><svg class="ico"><use href="#i-refresh"/></svg>Snapshot &amp; restore</b><span>Save a desktop before a risky step. Roll back in one call.</span></div>
+    <div class="fcard" style="left:1523px" data-a="up"><b><svg class="ico"><use href="#i-shield"/></svg>Isolated by default</b><span>One container each, no root, private ports, every action logged.</span></div>
+    <a class="more-link" style="top:1318px" href="/docs" data-a="fade">Read the MCP setup <svg class="ico" style="width:24px;height:24px;vertical-align:-4px"><use href="#i-right"/></svg></a>
+  </div>
+</section>
+
+<!-- 5 · PRICING -->
+<section class="slide still" id="pricing" data-art="pricing" aria-label="Pricing">
+  <div class="stage">
+    <div class="pill mono" style="top:105px" data-a><svg class="ico" style="color:var(--gold)"><use href="#i-spark"/></svg>PRICING &amp; PLANS</div>
+    <h2 class="title" style="top:178px;font-size:94px;line-height:88px" data-words>
+      <span class="ln">Start with one desktop,</span>
+      <span class="ln">grow into a fleet</span>
+    </h2>
+    <p class="sub" style="top:374px;width:1000px" data-a="up">Free on your own computer today. Hosted plans are on the way.</p>
+
+    <div class="plan" style="left:482px" data-a="up">
+      <span class="lbl">AVAILABLE NOW</span><h3>Personal</h3><div class="ds">One always-there desktop on your own computer.</div>
+      <div class="price">$0</div><div class="per">Free · runs on your machine</div>
+      <a class="go" href="/docs#install">Install</a><hr>
+      <ul><li><svg class="ico"><use href="#i-check"/></svg>1 desktop · Chrome, Edge or Chromium</li><li><svg class="ico"><use href="#i-check"/></svg>1,000 tool calls / day</li><li><svg class="ico"><use href="#i-check"/></svg>Live view &amp; takeover</li><li><svg class="ico"><use href="#i-check"/></svg>Snapshots &amp; 7-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>Windows · macOS · Linux</li><li><svg class="ico"><use href="#i-check"/></svg>Localhost only, no account</li></ul>
+    </div>
+    <div class="plan pro" style="left:1031px" data-a="up">
+      <span class="lbl">COMING SOON · PRO</span><h3>Pro</h3><div class="ds">For agents that work every day, all day.</div>
+      <div class="price">Soon</div><div class="per">hosted, nothing to install</div>
+      <span class="go off">Coming soon</span><hr>
+      <ul><li><svg class="ico"><use href="#i-check"/></svg>Hosted, isolated desktops</li><li><svg class="ico"><use href="#i-check"/></svg>Several desktops per account</li><li><svg class="ico"><use href="#i-check"/></svg>More snapshots</li><li><svg class="ico"><use href="#i-check"/></svg>30-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>Custom idle timeout</li><li><svg class="ico"><use href="#i-check"/></svg>Email sign-in from anywhere</li></ul>
+    </div>
+    <div class="plan" style="left:1581px" data-a="up">
+      <span class="lbl">COMING SOON · TEAM</span><h3>Team</h3><div class="ds">Shared desktops, seats and controls for a whole team.</div>
+      <div class="price">Soon</div><div class="per">sized to your fleet</div>
+      <span class="go off">Coming soon</span><hr>
+      <ul><li><svg class="ico"><use href="#i-check"/></svg>Shared desktops &amp; seats</li><li><svg class="ico"><use href="#i-check"/></svg>Hand control to teammates</li><li><svg class="ico"><use href="#i-check"/></svg>Private networking</li><li><svg class="ico"><use href="#i-check"/></svg>SSO &amp; roles</li><li><svg class="ico"><use href="#i-check"/></svg>90-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>Self-host on your server</li></ul>
+    </div>
+    <div class="note-bar" data-a="fade"><svg class="ico"><use href="#i-chev-l"/></svg>RUN IT NOW: <a href="/docs#install">NPX SIETCH-MCP →</a><svg class="ico"><use href="#i-chev-r"/></svg></div>
+  </div>
+</section>
+
+<!-- 6 · FAQ + FOOTER -->
+<section class="slide still" id="faq" data-art="faq" aria-label="Questions">
+  <div class="stage">
+    <div class="pill" style="top:106px" data-a><svg class="ico" style="color:var(--gold)"><use href="#i-spark"/></svg>Frequently asked questions</div>
+    <h2 class="title" style="top:172px;font-size:96px" data-words><span class="ln">Frequently asked questions</span></h2>
+    <p class="sub" style="top:294px;width:1100px" data-a="up">Everything about desktops, safety and getting your agent connected.</p>
+    <div class="faq" data-a="up">
+      <details name="faq"><summary>How does my agent connect to its desktop?</summary><p>Run npx sietch-mcp, then sietch connect. It prints a ready config for Claude Code, Cursor or Claude Desktop; paste it and the agent has its desktop.</p></details>
+      <details name="faq"><summary>What happens when the agent needs a code or password?</summary><p>It asks you. You get the request in the console, answer it there, and the code goes straight to the agent. Codes never reach the audit trail.</p></details>
+      <details name="faq"><summary>Does anything stay between sessions?</summary><p>Yes. Files, the browser profile and its sign-ins stay. A quiet desktop pauses after 20 minutes and wakes on the next call.</p></details>
+      <details name="faq"><summary>Is my desktop isolated and safe?</summary><p>It runs on your computer and answers only on localhost. The agent gets its own browser profile, apart from yours, and shell commands stay off unless you turn them on. While you hold control, it cannot click or type.</p></details>
+      <details name="faq"><summary>What do I need to run it?</summary><p>Windows, macOS or Linux with Node.js 22 or newer, and Chrome, Edge or Chromium. Data stays in ~/.sietch on your machine.</p></details>
+    </div>
+    <footer class="foot">
+      <div class="ruler"></div>
+      <div class="cols">
+        <div><h6>Product</h6><a href="#console">Live console</a><a href="#connect">MCP tools</a><a href="#connect">Snapshots</a><a href="#faq">Security</a><a href="#pricing">Pricing</a><a href="/docs">Changelog</a></div>
+        <div><h6>Use cases</h6><a href="#uses">Browser research</a><a href="#uses">Dashboard checks</a><a href="#uses">Long builds</a><a href="#uses">Portals without APIs</a><a href="#uses">Desktop apps</a></div>
+        <div><h6>Resources</h6><a href="/docs">Documentation</a><a href="/docs#connect">MCP setup</a><a href="/docs#commands">Commands</a><a href="/docs#security">Security</a><a href="/console">Console</a></div>
+        <div><h6>Company</h6><a href="#top">About</a><a href="/docs">Contact</a><a href="#faq">Trust</a><a href="#faq">Terms</a></div>
+      </div>
+      <div class="legal">
+        <div><span class="brand"><svg class="mark"><use href="#i-mark"/></svg>Sietch</span><span class="tl">A desktop for every agent you run.</span></div>
+        <span class="mid">© 2026 Sietch. All rights reserved.</span>
+        <span class="lk"><a href="#faq">Privacy</a>·<a href="#faq">Terms</a>·<a href="#faq">Security</a></span>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<script src="/site/landing.js" defer></script>
+</body>
+</html>

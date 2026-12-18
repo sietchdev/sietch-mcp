@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sietch · Docs</title>
+<meta name="description" content="Install Sietch, connect your agent over MCP, and keep a desktop running for it on Windows, macOS or Linux.">
+<link rel="icon" href="/site/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Inter:wght@300..600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/site/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dm-a" gradientUnits="userSpaceOnUse" x1="8" y1="6" x2="24" y2="37"><stop offset="0" stop-color="#c4cad4"/><stop offset="0.4" stop-color="#d8c8cc"/><stop offset="0.7" stop-color="#f05a40"/><stop offset="1" stop-color="#ec3127"/></linearGradient><radialGradient id="dm-b" gradientUnits="userSpaceOnUse" cx="37" cy="17" r="15"><stop offset="0" stop-color="#ffb81f"/><stop offset="0.5" stop-color="#fa8d22" stop-opacity="0.8"/><stop offset="1" stop-color="#f46a2c" stop-opacity="0"/></radialGradient><mask id="dm-m" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><rect width="40" height="40" fill="#fff"/><path d="M18.7 8.4 H21.3 V15.4 C21.3 20.6 26.6 24.4 35.4 27.6 L40 29 V40 H0 V29 L4.6 27.6 C13.4 24.4 18.7 20.6 18.7 15.4 Z" fill="#000"/></mask></defs><g mask="url(#dm-m)"><circle cx="20" cy="20" r="17" fill="url(#dm-a)"/><circle cx="20" cy="20" r="17" fill="url(#dm-b)"/></g><path d="M20 19.4 C20.6 25.2 25.6 30.6 29.6 34.1 A17 17 0 0 1 10.4 34.1 C14.4 30.6 19.4 25.2 20 19.4 Z" fill="url(#dm-a)"/></svg>Sietch</a>
+  <nav><a href="#install">Install</a><a href="#connect">Connect</a><a href="#tools">Tools</a><a href="#security">Security</a><a href="#commands">Commands</a></nav>
+</header>
+
+<main>
+  <p class="eyebrow">Documentation</p>
+  <h1>A desktop for your agents,<br>on your own machine</h1>
+  <p class="lead">Sietch keeps a browser, files and sign-ins alive for an AI agent. The agent drives it over MCP; you watch it live and can take over at any time.</p>
+
+  <h2 id="install">Install</h2>
+  <p>You need <b>Node.js 22.13 or newer</b> and a Chromium browser: Google Chrome, Microsoft Edge, Chromium or Brave. It runs on <b>Windows, macOS and Linux</b>.</p>
+  <div class="code"><code>npx sietch-mcp</code><button data-copy="npx sietch-mcp">Copy</button></div>
+  <p>The console opens in your browser, already signed in. Keep the terminal open while your agent works; stop with <span class="k">Ctrl+C</span>. To keep the command around:</p>
+  <div class="code"><code>npm install -g sietch-mcp</code><button data-copy="npm install -g sietch-mcp">Copy</button></div>
+  <p class="note">No Node yet? Get the LTS installer at <a href="https://nodejs.org">nodejs.org</a>. On Linux, <span class="k">sudo apt install chromium</span> or <span class="k">sudo dnf install chromium</span> gives you a browser if you have none.</p>
+
+  <h2 id="connect">Connect your agent</h2>
+  <p>Run this in a second terminal. It makes an API token and prints the config for each client:</p>
+  <div class="code"><code>sietch connect</code><button data-copy="sietch connect">Copy</button></div>
+  <h3>Claude Code</h3>
+  <div class="code"><code>claude mcp add --transport http sietch http://localhost:8787/mcp --header "Authorization: Bearer &lt;token&gt;"</code></div>
+  <h3>Cursor <small>~/.cursor/mcp.json</small></h3>
+  <div class="code"><code>{ "mcpServers": { "sietch": { "url": "http://localhost:8787/mcp", "headers": { "Authorization": "Bearer &lt;token&gt;" } } } }</code></div>
+  <h3>Claude Desktop <small>Settings → Developer → Edit config</small></h3>
+  <div class="code"><code>{ "mcpServers": { "sietch": { "command": "npx", "args": ["-y", "mcp-remote", "http://localhost:8787/mcp", "--header", "Authorization: Bearer &lt;token&gt;"] } } }</code></div>
+  <p>Any other MCP client works the same way: a remote HTTP server at <span class="k">http://localhost:8787/mcp</span> with the token as a Bearer header. Revoke tokens in the console.</p>
+
+  <h2 id="tools">What the agent can do</h2>
+  <table>
+    <tr><td class="k">desktop_browser</td><td>Open tabs, go to pages, click, fill, press keys, read text, take screenshots. Cookies and sign-ins survive restarts.</td></tr>
+    <tr><td class="k">desktop_file</td><td>Read and write files in the desktop's home folder.</td></tr>
+    <tr><td class="k">desktop_screenshot</td><td>See the screen.</td></tr>
+    <tr><td class="k">desktop_click · desktop_type</td><td>Click at a point and type text.</td></tr>
+    <tr><td class="k">desktop_snapshot</td><td>Save and restore the whole desktop.</td></tr>
+    <tr><td class="k">request_human</td><td>Ask you for a 2FA code, a captcha or an approval. You answer in the console.</td></tr>
+    <tr><td class="k">desktop_shell</td><td>Run commands. Off unless you start with <span class="k">--allow-shell</span>.</td></tr>
+  </table>
+
+  <h2 id="security">Security</h2>
+  <ul>
+    <li>Sietch listens on <b>127.0.0.1</b> only and refuses requests addressed to any other host, so other computers and other websites cannot reach it.</li>
+    <li>There is one account: yours. No email, no password. <span class="k">sietch open</span> makes a sign-in link that works once.</li>
+    <li>The agent's browser uses its own profile, apart from your everyday browser.</li>
+    <li>Shell commands are off by default. With <span class="k">--allow-shell</span> they run on your computer as you, so turn it on only for agents you trust.</li>
+    <li>While you hold control, the agent cannot click or type. Every action lands in the audit trail; one-time codes never do.</li>
+    <li>Data lives in <span class="k">~/.sietch</span>. Set <span class="k">SIETCH_HOME</span> to move it.</li>
+  </ul>
+
+  <h2 id="commands">Commands</h2>
+  <table>
+    <tr><td class="k">sietch</td><td>Start and open the console. Options: <span class="k">--port</span>, <span class="k">--no-open</span>, <span class="k">--headed</span> (show the agent's browser window), <span class="k">--allow-shell</span>, <span class="k">--chrome &lt;path&gt;</span>.</td></tr>
+    <tr><td class="k">sietch open</td><td>Open the console again, signed in.</td></tr>
+    <tr><td class="k">sietch connect</td><td>Make a token and print client configs.</td></tr>
+    <tr><td class="k">sietch token [name]</td><td>Make another token.</td></tr>
+  </table>
+  <p class="note">On a Linux machine without a screen, Sietch prints the sign-in link instead of opening a browser. Reach the console with <span class="k">ssh -L 8787:localhost:8787 your-server</span> and open the link on your own computer.</p>
+</main>
+
+<footer><span>© 2026 Sietch</span><a href="/">Home</a></footer>
+<script src="/site/docs.js"></script>
+</body>
+</html>

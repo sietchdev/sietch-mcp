@@ -1,0 +1,7 @@
+{$DOMAIN} {
+	encode zstd gzip
+	# SSE and the VNC websocket are long-lived; do not buffer them
+	reverse_proxy 127.0.0.1:8787 {
+		flush_interval -1
+	}
+}

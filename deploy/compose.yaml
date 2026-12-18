@@ -1,0 +1,34 @@
+# One VPS: Caddy (HTTPS) -> engine (host network) -> Docker desktops.
+#   1. point a DNS record at the VPS, put it in DOMAIN below
+#   2. docker build -t sietch-desktop:latest ../desktop
+#   3. docker compose up -d --build
+#   4. docker compose exec engine node_modules/.bin/tsx scripts/create-user.ts you you@example.com
+services:
+  engine:
+    build: { context: .., dockerfile: deploy/server.Dockerfile }
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://${DOMAIN:?set DOMAIN}
+      TRUST_PROXY: "1"
+      DOCKER_IMAGE: sietch-desktop:latest
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-1}
+      MAIL_WEBHOOK_URL: ${MAIL_WEBHOOK_URL:-}
+      MAIL_WEBHOOK_SECRET: ${MAIL_WEBHOOK_SECRET:-}
+      IDLE_PAUSE_MINUTES: ${IDLE_PAUSE_MINUTES:-20}
+      DAILY_CALL_LIMIT: ${DAILY_CALL_LIMIT:-1000}
+    volumes:
+      - engine-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+  caddy:
+    image: caddy:2
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+volumes:
+  engine-data:
+  caddy-data:
