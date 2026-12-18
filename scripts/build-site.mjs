@@ -10,6 +10,7 @@ mkdirSync(new URL("site/img/", out), { recursive: true });
 
 for (const f of ["landing.css", "landing.js", "docs.css", "docs.js", "favicon.svg", "mark.svg", "apple-touch-icon.png"]) cpSync(new URL(f, src), new URL(`site/${f}`, out));
 cpSync(new URL("img/usecases.webp", src), new URL("site/img/usecases.webp", out));
+cpSync(new URL("../../github/social-preview.png", src), new URL("site/og.png", out));
 
 const local = "http://localhost:8787";
 const rewrite = (html) => {

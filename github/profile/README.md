@@ -1,4 +1,4 @@
-<a href="https://sietch.works"><img src="https://raw.githubusercontent.com/__USER__/sietch-mcp/main/github/social-preview.png" alt="Sietch – a computer that stays on for every agent" width="100%"></a>
+<a href="https://sietch.works"><img src="https://sietch.works/site/og.png" alt="Sietch – a computer that stays on for every agent" width="100%"></a>
 
 ### Building **Sietch** – a desktop that stays on for your AI agents
 
