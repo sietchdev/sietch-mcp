@@ -353,11 +353,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .clients span { display: inline-flex; align-items: center; gap: 16px; }
 .clients .lg { width: 36px; height: 36px; flex: none; color: #d6cec3; }
 .grpbox li .lg { width: 24px; height: 24px; flex: none; color: #e9e2d8; }
-/* workflow step logos */
-.node b .tile { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: #f4efe7; font-style: normal; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
-.node b .tile svg { width: 21px; height: 21px; }
-.node b .tile.dark { background: #26211c; border: 1.5px solid rgba(255, 255, 255, 0.12); color: #f3ece2; }
-.node b .tile.dark svg { width: 22px; height: 22px; }
-.node b .tile.you { background: #9ad7ff; color: #0e2233; font: 600 16px/1 var(--sans); border-radius: 50%; }
-.node b .tile.csv { background: #e8f5ec; }
-.node b .tile.csv svg { width: 24px; height: 24px; }
+/* logo tiles: workflow steps and use cases */
+.tile { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: #f4efe7; font-style: normal; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.tile svg { width: 21px; height: 21px; }
+.tile.dark { background: #26211c; border: 1.5px solid rgba(255, 255, 255, 0.12); color: #f3ece2; }
+.tile.dark svg { width: 22px; height: 22px; }
+.tile.you { background: #9ad7ff; color: #0e2233; font: 600 16px/1 var(--sans); border-radius: 50%; }
+.tile.csv { background: #e8f5ec; }
+.tile.csv svg { width: 24px; height: 24px; }
+.tile.stripe { background: #635bff; color: #fff; }
+.uc .hd .tile, .dept b .tile { width: 40px; height: 40px; border-radius: 10px; }
+.uc .hd .tile svg, .dept b .tile svg { width: 26px; height: 26px; }
+.uc .hd .tile.you, .dept b .tile.you { border-radius: 50%; font-size: 19px; }
+.uc .hd .tile.csv svg, .dept b .tile.csv svg { width: 30px; height: 30px; }
