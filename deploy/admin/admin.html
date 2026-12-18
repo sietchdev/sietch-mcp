@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sietch · Admin</title>
+<link rel="icon" href="/site/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Inter:wght@300..650&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg: #0b0a09; --panel: #141210; --line: rgba(255, 236, 210, .1); --line-2: rgba(255, 236, 210, .18); --ink: #f3ece2; --ink-2: #cfc7bb; --mute: #8f877d; --gold: #e9b46c; --gold-2: #f6cf92; --ok: #6ee7a0; --err: #f19a86; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { display: grid; place-items: center; min-height: 100vh; padding: 24px; background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(233, 180, 108, .08), transparent 70%), var(--bg); }
+.wrap { width: 100%; max-width: 480px; }
+.brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 22px; font-weight: 550; font-size: 17px; }
+.brand img { width: 26px; height: 26px; }
+.brand span { color: var(--mute); font-weight: 400; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+h1 { margin: 0 0 6px; font: 400 30px/1.15 "Newsreader", Georgia, serif; }
+p.sub { margin: 0 0 22px; color: var(--mute); font-size: 14px; }
+label { display: grid; gap: 6px; margin-bottom: 16px; font-size: 13px; color: var(--ink-2); }
+input { height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: #0d0c0b; color: var(--ink); font: 14px "IBM Plex Mono", ui-monospace, monospace; outline: none; width: 100%; }
+input:focus { border-color: rgba(233, 180, 108, .65); box-shadow: 0 0 0 3px rgba(233, 180, 108, .12); }
+.row { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
+.btn { height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line-2); background: #1d1a17; color: var(--ink); font: 500 14px "Inter", sans-serif; cursor: pointer; transition: background .15s; }
+.btn:hover { background: #26221e; }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: #1c1307; width: 100%; }
+.btn.primary:hover { background: var(--gold-2); }
+.btn:disabled { opacity: .5; cursor: default; }
+.msg { min-height: 20px; margin-top: 12px; font-size: 13px; color: var(--mute); }
+.msg.err { color: var(--err); }
+.msg.ok { color: var(--ok); }
+.preview { margin: 6px 0 20px; padding: 16px; border-radius: 12px; border: 1px dashed var(--line-2); text-align: center; }
+.preview small { display: block; margin-bottom: 10px; font: 500 11px "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.ca { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 14px 6px 6px; border-radius: 999px; background: #0e0d0c; border: 1px solid var(--line-2); }
+.ca b { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--gold); color: #1c1307; font: 600 11px "Inter", sans-serif; letter-spacing: .06em; }
+.ca code { font: 13px "IBM Plex Mono", monospace; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-size: 13px; color: var(--mute); }
+.foot a { color: var(--gold-2); text-decoration: none; }
+.links { display: flex; gap: 10px; }
+.link { background: none; border: 0; color: var(--mute); font: inherit; cursor: pointer; padding: 0; }
+.link:hover { color: var(--ink); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="/site/mark.svg" alt="" width="26" height="26">
+    Sietch <span>· Admin</span>
+  </div>
+
+  <form class="card" id="login" hidden>
+    <h1>Sign in</h1>
+    <p class="sub">Only for the people who run sietch.works.</p>
+    <label>Password<input type="password" id="password" autocomplete="current-password" required autofocus></label>
+    <button class="btn primary" id="loginBtn">Sign in</button>
+    <div class="msg" id="loginMsg" role="status"></div>
+  </form>
+
+  <form class="card" id="editor" hidden>
+    <h1>Contract address</h1>
+    <p class="sub">Shown in the CA bar on sietch.works as soon as you save. No redeploy.</p>
+    <div class="row">
+      <label>CA<input type="text" id="token" placeholder="0x…" spellcheck="false" autocomplete="off"></label>
+      <label>Ticker<input type="text" id="symbol" placeholder="SIETCH" spellcheck="false" autocomplete="off" maxlength="13"></label>
+    </div>
+    <div class="preview"><small>On the site</small><span class="ca"><b>CA</b><code id="prev"></code></span></div>
+    <button class="btn primary" id="saveBtn">Save to sietch.works</button>
+    <div class="msg" id="saveMsg" role="status"></div>
+    <div class="foot">
+      <span id="updated"></span>
+      <span class="links"><a href="/" target="_blank" rel="noopener">Open site ↗</a><button type="button" class="link" id="logout">Sign out</button></span>
+    </div>
+  </form>
+</div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

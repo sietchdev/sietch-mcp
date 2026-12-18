@@ -297,8 +297,12 @@ for (const b of document.querySelectorAll("[data-copy]")) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ready = (c) => c && /^0x[0-9a-fA-F]{40}$/.test(c.payTo || "") && /^0x[0-9a-fA-F]{40}$/.test(c.payToken || "") && c.chainId && c.rpcUrl;
 
-  fetch("/site/plans.json").then((r) => (r.ok ? r.json() : null)).then((c) => {
+  // the CA and ticker come live from the admin panel (/api/site); plans.json has the rest
+  const live = fetch("/api/site", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  fetch("/site/plans.json").then((r) => (r.ok ? r.json() : null)).then(async (c) => {
     if (!c) return;
+    const s = await live;
+    if (s) { if (s.token) c.token = s.token; if (s.symbol) c.symbol = s.symbol; }
     cfg = c;
     for (const el of document.querySelectorAll("[data-h]")) {
       const k = el.dataset.h;
@@ -308,7 +312,7 @@ for (const b of document.querySelectorAll("[data-copy]")) {
     }
     // hero CA bar: the token contract, once it is set
     const caBar = document.querySelector(".ca-bar"), caAddr = document.getElementById("caAddr"), caCopy = document.getElementById("caCopy");
-    if (caBar && c.token && /^0x[0-9a-fA-F]{40}$/.test(c.token)) {
+    if (caBar && c.token && /^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(c.token)) {
       caBar.classList.add("set");
       caAddr.textContent = c.token;
       caAddr.title = c.token;
