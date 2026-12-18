@@ -7,9 +7,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { markInner } from "../src/http/mark.js";
 
-type Size = { name: string; w: number; h: number };
+type Size = { name: string; w: number; h: number; nameScale?: number };
 const sizes: Size[] = [
-  { name: "x-1500x500", w: 1500, h: 500 },
+  { name: "x-1500x500", w: 1500, h: 500, nameScale: 0.65 },
   { name: "linkedin-1584x396", w: 1584, h: 396 },
   { name: "github-1280x640", w: 1280, h: 640 },
 ];
@@ -17,8 +17,8 @@ const sizes: Size[] = [
 const out = (f: string) => fileURLToPath(new URL(`../brand/banner/${f}`, import.meta.url));
 const bg = `data:image/webp;base64,${readFileSync(fileURLToPath(new URL("../web/landing/img/usecases.webp", import.meta.url))).toString("base64")}`;
 
-function page({ w, h }: Size): string {
-  const name = Math.round(Math.min(h * 0.3, w * 0.1));
+function page({ w, h, nameScale = 1 }: Size): string {
+  const name = Math.round(Math.min(h * 0.3, w * 0.1) * nameScale);
   return `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&display=block" rel="stylesheet">
 <style>
