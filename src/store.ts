@@ -17,6 +17,14 @@ export interface Desktop {
   lastActiveAt: number;
   error: string | null;
 }
+export interface Plan {
+  userId: string;
+  wallet: string | null;
+  tier: "free" | "pro" | "team";
+  balance: string | null;
+  checkedAt: number | null;
+  idleMinutes: number | null;
+}
 export interface AuditRow {
   id: number;
   desktopId: string;
@@ -77,6 +85,21 @@ CREATE TABLE IF NOT EXISTS snapshots (
   desktop_id TEXT NOT NULL,
   name TEXT NOT NULL,
   created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS plans (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  wallet TEXT,
+  tier TEXT NOT NULL DEFAULT 'free',
+  balance TEXT,
+  checked_at INTEGER,
+  idle_minutes INTEGER
+);
+CREATE TABLE IF NOT EXISTS wallet_nonces (
+  nonce TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  address TEXT NOT NULL,
+  message TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS help_requests (
   id TEXT PRIMARY KEY,
@@ -249,6 +272,55 @@ export class Store {
       .prepare("SELECT COUNT(*) AS n FROM audit WHERE desktop_id = ? AND actor = 'agent' AND ts >= ? AND action != 'desktop_status'")
       .get(desktopId, since) as Row;
     return Number(r.n);
+  }
+
+  // ---- plans (held-token tiers) ----
+
+  getPlan(userId: string): Plan {
+    const r = this.db.prepare("SELECT * FROM plans WHERE user_id = ?").get(userId) as Row | undefined;
+    if (!r) return { userId, wallet: null, tier: "free", balance: null, checkedAt: null, idleMinutes: null };
+    return {
+      userId,
+      wallet: (r.wallet as string | null) ?? null,
+      tier: r.tier as Plan["tier"],
+      balance: (r.balance as string | null) ?? null,
+      checkedAt: (r.checked_at as number | null) ?? null,
+      idleMinutes: (r.idle_minutes as number | null) ?? null,
+    };
+  }
+
+  setPlan(p: Plan): void {
+    this.db
+      .prepare(
+        "INSERT INTO plans (user_id, wallet, tier, balance, checked_at, idle_minutes) VALUES (?, ?, ?, ?, ?, ?) " +
+          "ON CONFLICT(user_id) DO UPDATE SET wallet = excluded.wallet, tier = excluded.tier, balance = excluded.balance, checked_at = excluded.checked_at, idle_minutes = excluded.idle_minutes",
+      )
+      .run(p.userId, p.wallet, p.tier, p.balance, p.checkedAt, p.idleMinutes);
+  }
+
+  walletPlans(): Plan[] {
+    return (this.db.prepare("SELECT user_id FROM plans WHERE wallet IS NOT NULL").all() as Row[]).map((r) => this.getPlan(r.user_id as string));
+  }
+
+  addNonce(nonce: string, userId: string, address: string, message: string, expiresAt: number): void {
+    this.db.prepare("DELETE FROM wallet_nonces WHERE expires_at < ?").run(Date.now());
+    this.db.prepare("INSERT INTO wallet_nonces (nonce, user_id, address, message, expires_at) VALUES (?, ?, ?, ?, ?)").run(nonce, userId, address, message, expiresAt);
+  }
+
+  /** Returns the nonce once and deletes it: a signature can be used a single time. */
+  takeNonce(nonce: string, userId: string): { address: string; message: string } | undefined {
+    const r = this.db.prepare("SELECT * FROM wallet_nonces WHERE nonce = ? AND user_id = ?").get(nonce, userId) as Row | undefined;
+    this.db.prepare("DELETE FROM wallet_nonces WHERE nonce = ?").run(nonce);
+    if (!r || (r.expires_at as number) < Date.now()) return undefined;
+    return { address: r.address as string, message: r.message as string };
+  }
+
+  allDesktops(): Desktop[] {
+    return (this.db.prepare("SELECT * FROM desktops").all() as Row[]).map((r) => this.toDesktop(r));
+  }
+
+  pruneAuditFor(desktopId: string, before: number): number {
+    return Number(this.db.prepare("DELETE FROM audit WHERE desktop_id = ? AND ts < ?").run(desktopId, before).changes);
   }
 
   pruneAudit(before: number): number {

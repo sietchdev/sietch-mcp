@@ -29,7 +29,7 @@ const link: string = await new Promise((res, rej) => {
   engine.stdout.on("data", (d) => {
     banner += d.toString();
     const m = banner.match(/(http:\/\/localhost:\d+\/auth\/local\?key=\S+)/);
-    if (m) { clearTimeout(t); res(m[1]); }
+    if (m?.[1]) { clearTimeout(t); res(m[1]); }
   });
   engine.stderr.on("data", (d) => (banner += d.toString()));
 });

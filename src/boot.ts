@@ -8,6 +8,8 @@ import { Store } from "./store.js";
 import { ConsoleMailer, WebhookMailer, type Mailer } from "./auth/mailer.js";
 import { DeskOAuthProvider } from "./auth/provider.js";
 import { AuthStore } from "./auth/store.js";
+import { loadHolderConfig } from "./holder.js";
+import { Plans } from "./plans.js";
 
 export function makeAuth(cfg: Config, store: Store, mailer?: Mailer) {
   const authStore = new AuthStore(store);
@@ -28,8 +30,13 @@ export function makeRuntime(cfg: Config): DesktopRuntime {
   return new LocalRuntime({ dataDir: cfg.dataDir, allowShell: cfg.localAllowShell, chromePath: cfg.localChromePath, headed: cfg.localHeaded });
 }
 
-export function makeEngine(cfg: Config, store: Store, runtime: DesktopRuntime): Engine {
+export function makePlans(store: Store): Plans {
+  return new Plans(store, loadHolderConfig());
+}
+
+export function makeEngine(cfg: Config, store: Store, runtime: DesktopRuntime, plans?: Plans): Engine {
   return new Engine(store, runtime, {
+    limitsFor: plans?.limitsFor,
     idlePauseMs: cfg.idlePauseMs,
     dailyCallLimit: cfg.dailyCallLimit,
     snapshotLimit: cfg.snapshotLimit,

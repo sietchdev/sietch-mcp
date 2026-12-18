@@ -146,6 +146,14 @@ ${BRAND_CSS}
       <div class="hint" id="hint">Take control to click and type on the desktop yourself. Your agent waits until you give it back.</div>
     </div>
     <aside>
+      <section id="planBox">
+        <h3>Plan <span class="pill" id="planTier" style="margin-left:6px">free</span></h3>
+        <p class="small" id="planLine">Hold the Sietch token to unlock Pro or Team. Connect a wallet and sign once: no transaction, no gas.</p>
+        <div id="planLimits" class="small mono" style="margin:8px 0 10px"></div>
+        <div class="row" id="planActions"><button class="primary" id="walletBtn">Connect wallet</button><button id="walletOff" hidden>Disconnect</button></div>
+        <div class="row" id="idleRow" hidden style="margin-top:10px"><span class="small" style="flex:1">Pause when idle after</span><input id="idleIn" type="number" style="width:84px;height:34px;font-size:13px;border-radius:999px;text-align:center"><span class="small">min</span><button id="idleSave">Save</button></div>
+        <div class="small" id="planErr" style="color:#ff9d8a;margin-top:8px"></div>
+      </section>
       <section>
         <h3>Connect your agent</h3>
         <div class="field"><code id="mcpUrl">${mcp}</code><button data-copy="${mcp}">Copy</button></div>
@@ -186,7 +194,7 @@ async function open() {
     $("logout").hidden = !me.signedIn;
     $("forget").hidden = me.signedIn;
     $("login").hidden = true; $("app").hidden = false;
-    await refresh(); await Promise.all([loadAudit(), loadHelp(), loadSnaps(), loadTokens()]);
+    await refresh(); await Promise.all([loadAudit(), loadHelp(), loadSnaps(), loadTokens(), loadPlan()]);
     es = new EventSource("/api/events");
     let qt = null;
     es.addEventListener("audit", (m) => {
@@ -282,6 +290,53 @@ $("pauseBtn").onclick = async () => { await api("/desktop/pause", { method: "POS
 
 for (const b of document.querySelectorAll("[data-copy]")) b.onclick = async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1400); } catch {}
+};
+
+// ---- plan: hold the token, connect a wallet, sign once ----
+let plan = null;
+const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+function showPlan(p) {
+  plan = p;
+  const t = p.token || {};
+  $("planTier").textContent = p.tier;
+  $("planTier").className = "pill " + (p.tier === "free" ? "" : "running");
+  const l = p.limits || {};
+  $("planLimits").textContent = l.snapshots ? l.snapshots + " snapshots · " + l.auditDays + "-day audit · " + l.dailyCalls.toLocaleString() + " calls/day" : "";
+  if (p.wallet) {
+    $("planLine").textContent = short(p.wallet) + " holds " + Number(p.balance || 0).toLocaleString() + " $" + t.symbol + (p.tier === "free" ? ". Pro needs " + Number(t.pro).toLocaleString() + "." : ".") + " Rechecked every few hours.";
+  } else if (!t.ready) {
+    $("planLine").textContent = "Pro: hold " + Number(t.pro || 0).toLocaleString() + " $" + (t.symbol || "SIETCH") + " · Team: " + Number(t.team || 0).toLocaleString() + ". The token contract is not set in this build yet.";
+  } else {
+    $("planLine").textContent = "Pro: hold " + Number(t.pro).toLocaleString() + " $" + t.symbol + " · Team: " + Number(t.team).toLocaleString() + ". Connect a wallet and sign once: no transaction, no gas.";
+  }
+  $("walletBtn").hidden = !!p.wallet;
+  $("walletBtn").disabled = !t.ready;
+  $("walletOff").hidden = !p.wallet;
+  const custom = p.tier !== "free";
+  $("idleRow").hidden = !custom;
+  if (custom) { $("idleIn").min = l.idleMinMinutes; $("idleIn").max = l.idleMaxMinutes; $("idleIn").value = p.idleMinutes || 20; }
+}
+async function loadPlan() { showPlan(await api("/plan")); }
+$("walletBtn").onclick = async () => {
+  $("planErr").textContent = "";
+  const eth = window.ethereum;
+  if (!eth) { $("planErr").textContent = "No wallet found in this browser. Install MetaMask, Rabby or another wallet extension."; return; }
+  $("walletBtn").disabled = true;
+  try {
+    const [address] = await eth.request({ method: "eth_requestAccounts" });
+    const c = await api("/plan/wallet/challenge", { method: "POST", body: JSON.stringify({ address }) });
+    const hex = "0x" + Array.from(new TextEncoder().encode(c.message), (b) => b.toString(16).padStart(2, "0")).join("");
+    const signature = await eth.request({ method: "personal_sign", params: [hex, address] });
+    showPlan(await api("/plan/wallet/verify", { method: "POST", body: JSON.stringify({ nonce: c.nonce, signature }) }));
+    refresh().catch(() => {}); loadSnaps().catch(() => {});
+  } catch (e) { $("planErr").textContent = e.message || String(e); }
+  $("walletBtn").disabled = false;
+};
+$("walletOff").onclick = async () => { showPlan(await api("/plan/wallet", { method: "DELETE" })); refresh().catch(() => {}); };
+$("idleSave").onclick = async () => {
+  $("planErr").textContent = "";
+  try { showPlan(await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: Number($("idleIn").value) }) })); refresh().catch(() => {}); }
+  catch (e) { $("planErr").textContent = e.message; }
 };
 
 async function loadTokens() {

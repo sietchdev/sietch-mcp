@@ -90,6 +90,20 @@ sietch token [name]   make another token
 Install it globally to keep the `sietch` command: `npm install -g sietch-mcp`.
 Data lives in `~/.sietch` (set `SIETCH_HOME` to move it).
 
+## Plans
+
+Sietch is free on your own computer. Holding the Sietch token unlocks more, with no subscription:
+
+| | Free | Pro | Team |
+|---|---|---|---|
+| Hold | nothing | 100K $SIETCH | 1M $SIETCH |
+| Snapshots | 1 | 10 | 50 |
+| Audit trail | 7 days | 30 days | 90 days |
+| Tool calls / day | 1,000 | 10,000 | 100,000 |
+| Idle pause | 20 min | 5 min to 4 h | 5 min to 24 h |
+
+Open the console, press **Connect wallet** and sign one message. It is a signature, not a transaction: no gas, nothing moves. Sietch reads the balance on chain and re-checks it every few hours. Token, chain and thresholds are in [`web/landing/holder.json`](web/landing/holder.json) and can be overridden with `SIETCH_TOKEN_ADDRESS`, `SIETCH_TOKEN_CHAIN_ID`, `SIETCH_TOKEN_RPC`, `SIETCH_PRO_MIN` and `SIETCH_TEAM_MIN`.
+
 ## Security
 
 - Listens on **127.0.0.1 only** and refuses requests addressed to any other host name, so other computers and other websites (DNS rebinding) cannot reach it.

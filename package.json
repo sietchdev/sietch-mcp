@@ -20,6 +20,7 @@
     "@modelcontextprotocol/sdk": "^1.32.3",
     "express": "^5.3.0",
     "playwright-core": "^1.66.1",
+    "viem": "^2.58.14",
     "ws": "^8.23.3",
     "zod": "^4.6.7"
   },
@@ -51,7 +52,8 @@
     "web/landing/apple-touch-icon.png",
     "README.md",
     "LICENSE",
-    "web/landing/video"
+    "web/landing/video",
+    "web/landing/holder.json"
   ],
   "keywords": [
     "mcp",

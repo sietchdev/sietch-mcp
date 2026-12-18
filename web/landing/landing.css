@@ -89,9 +89,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .slide.on .title .w { opacity: 1; transform: none; filter: none; }
 
 /* ---------- nav (hero) ---------- */
+/* the nav runs from the left edge of the screen to the right */
 .nav {
-  position: absolute; left: 357px; top: 40px; width: 1862px; height: 72px; border-radius: 999px; display: flex; align-items: center; padding: 0 12px 0 20px;
-  background: rgba(14, 12, 10, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(14px);
+  position: absolute; top: 0; left: calc(1288px - 50vw / var(--s, 1)); width: calc(100vw / var(--s, 1)); height: 104px; display: flex; align-items: center; padding: 0 56px;
+  background: linear-gradient(180deg, rgba(12, 10, 9, 0.72), rgba(12, 10, 9, 0.5)); border-bottom: 1.5px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(14px);
 }
 .brand { display: flex; align-items: center; gap: 14px; font: 500 31px/1 var(--sans); letter-spacing: -0.01em; color: #f6f1ea; }
 .mark { width: 40px; height: 40px; flex: none; }
@@ -393,3 +394,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .lb-close { position: absolute; top: 12px; right: 12px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(14, 12, 10, 0.8); color: #f6efe5; display: grid; place-items: center; cursor: pointer; }
 .lb-close svg { width: 20px; height: 20px; }
 .lb-close:hover { background: #e9b46c; color: #1d1408; }
+/* nav: GitHub and X */
+.nav .soc { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #cdc5ba; transition: color .2s, background .2s; }
+.nav .soc svg { width: 26px; height: 26px; }
+.nav .soc:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.nav .right { gap: 22px; }
+.nav .sep { width: 1.5px; height: 30px; background: rgba(255, 255, 255, 0.14); }
+/* plans by holding */
+.plan .price.hold { display: flex; align-items: baseline; gap: 14px; }
+.plan .price.hold small { font: 500 28px/1 var(--mono); letter-spacing: 0; color: var(--gold-2); }
+.plan button.go { width: 100%; gap: 12px; cursor: pointer; color: #ece4d9; }
+.plan button.go .ico { width: 24px; height: 24px; }
+.wallet-status { position: absolute; left: 482px; width: 1614px; top: 1262px; text-align: center; font: 400 22px/1.4 var(--sans); color: #d9d0c4; min-height: 32px; }
+.wallet-status b { color: var(--gold-2); font-weight: 500; }
+.wallet-status.err { color: #ff9d8a; }

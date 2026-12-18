@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config } from "./config.js";
-import { makeAuth, makeEngine, makeRuntime, openStore } from "./boot.js";
+import { makeAuth, makeEngine, makePlans, makeRuntime, openStore } from "./boot.js";
 import { createApp } from "./http/server.js";
 import type { Store } from "./store.js";
 
@@ -23,7 +23,8 @@ export const loginKeyFile = (cfg: Config) => join(cfg.dataDir, "login.key");
 export async function serve(cfg: Config, log: (line: string) => void = console.log) {
   const store = openStore(cfg);
   const runtime = makeRuntime(cfg);
-  const engine = makeEngine(cfg, store, runtime);
+  const plans = makePlans(store);
+  const engine = makeEngine(cfg, store, runtime, plans);
   const ownerId = cfg.personal ? personalOwner(cfg, store) : undefined;
   const auth = {
     ...makeAuth(cfg, store),
@@ -34,11 +35,13 @@ export async function serve(cfg: Config, log: (line: string) => void = console.l
 
   await engine.reconcile();
   engine.startSweeper();
+  plans.start();
 
   const { server, close } = createApp(engine, store, {
     publicUrl: cfg.publicUrl,
     secureCookies: cfg.publicUrl.startsWith("https://"),
     auth,
+    plans,
     trustProxy: cfg.trustProxy,
     localOnly: cfg.host === "127.0.0.1" || cfg.host === "localhost",
   });

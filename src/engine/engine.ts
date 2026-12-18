@@ -9,6 +9,15 @@ export interface EngineOptions {
   auditRetentionDays: number;
   takeoverMaxMs: number;
   helpTtlMs?: number;
+  /** Per-account limits (held-token plans). Falls back to the numbers above. */
+  limitsFor?: (userId: string) => Partial<DesktopLimits>;
+}
+
+export interface DesktopLimits {
+  idlePauseMs: number;
+  dailyCallLimit: number;
+  snapshotLimit: number;
+  auditRetentionDays: number;
 }
 
 /** What a tool call needs from the gate. */
@@ -90,6 +99,17 @@ export class Engine {
 
   // ---------- desktops ----------
 
+  /** The limits that apply to one desktop: its owner's plan over the engine defaults. */
+  limits(d: Desktop): DesktopLimits {
+    const base: DesktopLimits = {
+      idlePauseMs: this.opts.idlePauseMs,
+      dailyCallLimit: this.opts.dailyCallLimit,
+      snapshotLimit: this.opts.snapshotLimit,
+      auditRetentionDays: this.opts.auditRetentionDays,
+    };
+    return { ...base, ...(this.opts.limitsFor?.(d.userId) ?? {}) };
+  }
+
   desktopOf(user: User): Desktop {
     return this.store.desktopForUser(user.id) ?? this.store.createDesktop(user.id);
   }
@@ -162,7 +182,9 @@ export class Engine {
 
   quota(desktopId: string) {
     const used = this.store.agentCallsSince(desktopId, startOfUtcDay());
-    return { used, limit: this.opts.dailyCallLimit, resetsAt: startOfUtcDay() + 86_400_000 };
+    const d = this.store.getDesktop(desktopId);
+    const limit = d ? this.limits(d).dailyCallLimit : this.opts.dailyCallLimit;
+    return { used, limit, resetsAt: startOfUtcDay() + 86_400_000 };
   }
 
   /**
@@ -233,7 +255,8 @@ export class Engine {
   /** Pauses idle desktops, expires takeovers and prunes the audit log. Called on a timer. */
   async sweep(now = Date.now()): Promise<{ paused: string[] }> {
     const paused: string[] = [];
-    for (const d of this.store.idleDesktops(now - this.opts.idlePauseMs)) {
+    for (const d of this.store.runningDesktops()) {
+      if (d.lastActiveAt >= now - this.limits(d).idlePauseMs) continue;
       // never pause under a person's hands
       if (this.takeoverOf(d.id)) continue;
       try {
@@ -243,7 +266,7 @@ export class Engine {
         this.store.setDesktopStatus(d.id, "error", (e as Error).message);
       }
     }
-    this.store.pruneAudit(now - this.opts.auditRetentionDays * 86_400_000);
+    for (const d of this.store.allDesktops()) this.store.pruneAuditFor(d.id, now - this.limits(d).auditRetentionDays * 86_400_000);
     return { paused };
   }
 
@@ -277,7 +300,9 @@ export class Engine {
       status: fresh.status === "new" ? "not started" : fresh.status,
       error: fresh.error,
       lastActiveAt: new Date(fresh.lastActiveAt).toISOString(),
-      idlePauseAfterMinutes: Math.round(this.opts.idlePauseMs / 60_000),
+      idlePauseAfterMinutes: Math.round(this.limits(fresh).idlePauseMs / 60_000),
+      snapshotLimit: this.limits(fresh).snapshotLimit,
+      auditRetentionDays: this.limits(fresh).auditRetentionDays,
       quota: this.quota(fresh.id),
       takeover: this.takeoverOf(fresh.id),
       pendingHelp: this.store.listHelp(fresh.id, "pending").map((h) => ({ id: h.id, kind: h.kind, message: h.message })),
@@ -296,9 +321,10 @@ export class Engine {
   async createSnapshot(user: User, actor: Actor, name: string): Promise<Snapshot> {
     return await this.call(user, actor, "snapshot.create", { name }, { mutates: true, needsMachine: false, metered: true }, async (d) => {
       const existing = this.store.listSnapshots(d.id);
-      if (existing.length >= this.opts.snapshotLimit) {
+      const snapshotLimit = this.limits(d).snapshotLimit;
+      if (existing.length >= snapshotLimit) {
         throw new GateError(
-          `Snapshot limit is ${this.opts.snapshotLimit}. Delete one first (${existing.map((s) => `${s.id} "${s.name}"`).join(", ")}).`,
+          `Snapshot limit is ${snapshotLimit}. Delete one first (${existing.map((s) => `${s.id} "${s.name}"`).join(", ")}).`,
           "limit",
         );
       }

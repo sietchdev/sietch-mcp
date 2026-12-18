@@ -9,7 +9,7 @@ const out = new URL("../site-dist/", import.meta.url);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(new URL("site/img/", out), { recursive: true });
 
-for (const f of ["landing.css", "landing.js", "docs.css", "docs.js", "favicon.svg", "mark.svg", "apple-touch-icon.png"]) cpSync(new URL(f, src), new URL(`site/${f}`, out));
+for (const f of ["landing.css", "landing.js", "docs.css", "docs.js", "favicon.svg", "mark.svg", "apple-touch-icon.png", "holder.json"]) cpSync(new URL(f, src), new URL(`site/${f}`, out));
 cpSync(new URL("img/usecases.webp", src), new URL("site/img/usecases.webp", out));
 cpSync(new URL("video/", src), new URL("site/video/", out), { recursive: true });
 cpSync(new URL("../../github/social-preview.png", src), new URL("site/og.png", out));
@@ -20,8 +20,8 @@ const version = (name) => createHash("sha256").update(readFileSync(new URL(name,
 const bust = (html) => html.replace(/(href|src)="\/site\/((?:landing|docs)\.(?:css|js))"/g, (_m, attr, name) => `${attr}="/site/${name}?v=${version(name)}"`);
 const rewrite = (html) => {
   html = html
-    .replace('<div class="right"><a href="/console">Login</a><a class="cta" href="/console">Open console</a></div>',
-      `<div class="right"><a href="${local}/console">My console</a><a class="cta" href="/docs#install">Get started</a></div>`)
+    .replace('<a href="/console">Login</a><a class="cta" href="/console">Open console</a></div>',
+      `<a href="${local}/console">My console</a><a class="cta" href="/docs#install">Get started</a></div>`)
     .replaceAll('href="/console"', `href="${local}/console"`);
   if (html.includes('href="/auth/')) throw new Error("a sign-in link would break on the public site");
   return bust(html);

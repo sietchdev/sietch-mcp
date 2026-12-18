@@ -18,6 +18,7 @@ import { RuntimeError } from "../runtime/types.js";
 import type { Store, User } from "../store.js";
 import { buildMcpServer } from "../mcp/tools.js";
 import { viewerHtml } from "./viewer.js";
+import { PlanError, type Plans } from "../plans.js";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -41,6 +42,8 @@ export interface AppOptions {
   localOnly?: boolean;
   /** Number of proxies in front of this server (for rate limits and client IPs). */
   trustProxy?: number;
+  /** Held-token plans; without it every account is on the free limits. */
+  plans?: Plans;
 }
 
 function bearer(req: IncomingMessage): string | undefined {
@@ -305,6 +308,38 @@ export function createApp(engine: Engine, store: Store, opts: AppOptions) {
       clearInterval(ping);
       engine.events.off("event", send);
     });
+  });
+
+  // ---- plans by holding the token: link a wallet, sign once, the balance sets the tier ----
+  const plans = opts.plans;
+  const planErr = (res: Response, e: unknown) => res.status(e instanceof PlanError ? e.status : 500).json({ error: (e as Error).message });
+  api.get("/plan", auth(true), (req, res) => {
+    if (!plans) return void res.json({ tier: "free", wallet: null, token: { ready: false } });
+    res.json(plans.view(req.user!.id));
+  });
+  api.post("/plan/wallet/challenge", auth(false), express.json({ limit: "4kb" }), (req, res) => {
+    if (!plans) return void res.status(503).json({ error: "plans are off on this server" });
+    try {
+      res.json(plans.challenge(req.user!.id, String(req.body?.address ?? ""), new URL(opts.publicUrl).host));
+    } catch (e) {
+      planErr(res, e);
+    }
+  });
+  api.post("/plan/wallet/verify", auth(false), express.json({ limit: "8kb" }), (req, res) => {
+    if (!plans) return void res.status(503).json({ error: "plans are off on this server" });
+    plans.verify(req.user!.id, String(req.body?.nonce ?? ""), String(req.body?.signature ?? "")).then((v) => res.json(v), (e) => planErr(res, e));
+  });
+  api.delete("/plan/wallet", auth(false), (req, res) => {
+    if (!plans) return void res.status(503).json({ error: "plans are off on this server" });
+    res.json(plans.disconnect(req.user!.id));
+  });
+  api.put("/plan/idle", auth(false), express.json({ limit: "1kb" }), (req, res) => {
+    if (!plans) return void res.status(503).json({ error: "plans are off on this server" });
+    try {
+      res.json(plans.setIdle(req.user!.id, Number(req.body?.minutes)));
+    } catch (e) {
+      planErr(res, e);
+    }
   });
 
   app.use("/api", api);
