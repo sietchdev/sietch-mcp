@@ -300,6 +300,19 @@ for (const b of document.querySelectorAll("[data-copy]")) {
   fetch("/site/holder.json").then((r) => (r.ok ? r.json() : null)).then((h) => {
     if (!h) return;
     holder = h;
+    // hero CA bar: the contract, once it is set
+    const caBar = document.querySelector(".ca-bar"), caAddr = document.getElementById("caAddr"), caCopy = document.getElementById("caCopy");
+    if (caBar && h.token && /^0x[0-9a-fA-F]{40}$/.test(h.token)) {
+      caBar.classList.add("set");
+      caAddr.textContent = h.token;
+      caAddr.title = h.token;
+      caCopy.hidden = false;
+      caCopy.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(h.token); } catch { return; }
+        caCopy.classList.add("done");
+        setTimeout(() => caCopy.classList.remove("done"), 1600);
+      });
+    }
     for (const el of document.querySelectorAll("[data-h]")) {
       const k = el.dataset.h;
       if (k === "symbol") el.textContent = "$" + h.symbol;
