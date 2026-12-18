@@ -245,7 +245,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- connect ---------- */
 .hubpanel { position: absolute; border-radius: 26px 26px 0 0; background: linear-gradient(180deg, rgba(14, 13, 12, 0.98), rgba(10, 9, 8, 0.98) 80%, rgba(10, 9, 8, 0.9)); border: 1.5px solid rgba(255, 255, 255, 0.08); border-bottom: 0; overflow: hidden; }
 .hubpanel .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px); background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse 45% 40% at 50% 38%, #000, transparent); mask-image: radial-gradient(ellipse 45% 40% at 50% 38%, #000, transparent); }
-.grpbox { position: absolute; width: 352px; height: 137px; border-radius: 12px; background: #151311; border: 1.5px solid rgba(255, 255, 255, 0.09); padding: 16px 16px; }
+.grpbox { position: absolute; width: 352px; height: 128px; border-radius: 12px; background: #151311; border: 1.5px solid rgba(255, 255, 255, 0.09); padding: 16px 16px; }
 .grpbox h6 { margin: 0 0 14px; font: 500 21px/1 var(--sans); color: #f2ebe1; }
 .grpbox ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
 .grpbox li { display: flex; align-items: center; gap: 10px; font-size: 17.5px; color: #d0c8bd; white-space: nowrap; }
@@ -346,3 +346,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .btn.copycmd.done .mono::after { content: "  copied"; opacity: .6; }
 .oses { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font: 400 21px/1 var(--sans); color: rgba(244, 238, 230, .55); letter-spacing: .01em; }
 .plan .go.off { opacity: .55; cursor: default; pointer-events: none; }
+.grpbox.tall { height: 168px; }
+.grpbox h6 { margin-bottom: 12px; }
+.grpbox ul { gap: 12px 10px; }
+/* client logos */
+.clients span { display: inline-flex; align-items: center; gap: 16px; }
+.clients .lg { width: 36px; height: 36px; flex: none; color: #d6cec3; }
+.grpbox li .lg { width: 24px; height: 24px; flex: none; color: #e9e2d8; }

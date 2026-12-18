@@ -205,13 +205,14 @@
   // ---------- connect: light along every road ----------
   const ns = "http://www.w3.org/2000/svg";
   const lines = document.getElementById("roadLines"), dotsG = document.getElementById("roadDots");
-  for (let i = 1; i <= 9; i++) {
-    const base = document.getElementById(`rd${i}`);
+  const roads = [...document.querySelectorAll('.roads path[id^="rd"]')];
+  roads.forEach((base, idx) => {
+    const i = idx + 1;
     const c = document.createElementNS(ns, "path");
     c.setAttribute("d", base.getAttribute("d"));
     c.setAttribute("class", "c");
     lines.append(c);
-    if (reduce) continue;
+    if (reduce) return;
     for (let k = 0; k < 3; k++) {
       const dot = document.createElementNS(ns, "circle");
       dot.setAttribute("r", "4.5");
@@ -219,14 +220,13 @@
       m.setAttribute("dur", `${2.6 + (i % 3) * 0.5}s`);
       m.setAttribute("repeatCount", "indefinite");
       m.setAttribute("begin", `${-k * 0.9 - i * 0.2}s`);
-      if (i >= 8) m.setAttribute("keyPoints", "1;0"), m.setAttribute("keyTimes", "0;1"), m.setAttribute("calcMode", "linear");
       const mp = document.createElementNS(ns, "mpath");
-      mp.setAttribute("href", `#rd${i}`);
+      mp.setAttribute("href", `#${base.id}`);
       m.append(mp);
       dot.append(m);
       dotsG.append(dot);
     }
-  }
+  });
 })();
 
 // copy the install command
