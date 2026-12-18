@@ -96,13 +96,13 @@ Sietch is free on your own computer. Holding the Sietch token unlocks more, with
 
 | | Free | Pro | Team |
 |---|---|---|---|
-| Hold | nothing | 100K $SIETCH | 1M $SIETCH |
+| Hold | nothing | $60 of $SIETCH | $100 of $SIETCH |
 | Snapshots | 1 | 10 | 50 |
 | Audit trail | 7 days | 30 days | 90 days |
 | Tool calls / day | 1,000 | 10,000 | 100,000 |
 | Idle pause | 20 min | 5 min to 4 h | 5 min to 24 h |
 
-Open the console, press **Connect wallet** and sign one message. It is a signature, not a transaction: no gas, nothing moves. Sietch reads the balance on chain and re-checks it every few hours. Token, chain and thresholds are in [`web/landing/holder.json`](web/landing/holder.json) and can be overridden with `SIETCH_TOKEN_ADDRESS`, `SIETCH_TOKEN_CHAIN_ID`, `SIETCH_TOKEN_RPC`, `SIETCH_PRO_MIN` and `SIETCH_TEAM_MIN`.
+Open the console, press **Connect wallet** and sign one message. It is a signature, not a transaction: no gas, nothing moves. Sietch reads the balance on chain, values it at the market price (DexScreener, or a fixed `priceUsd`) and re-checks it every few hours. Token, chain and thresholds are in [`web/landing/holder.json`](web/landing/holder.json) and can be overridden with `SIETCH_TOKEN_ADDRESS`, `SIETCH_TOKEN_CHAIN_ID`, `SIETCH_TOKEN_RPC`, `SIETCH_PRO_USD`, `SIETCH_TEAM_USD` and `SIETCH_TOKEN_PRICE_USD`.
 
 ## Security
 

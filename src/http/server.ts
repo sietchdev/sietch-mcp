@@ -368,7 +368,7 @@ export function createApp(engine: Engine, store: Store, opts: AppOptions) {
   // ---------- landing page (web/landing) ----------
   const siteDir = fileURLToPath(new URL("../../web/landing/", import.meta.url));
   const landingCsp =
-    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self' https://api.dexscreener.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
   app.get("/docs", (_req, res) => {
     res.set("Content-Security-Policy", landingCsp).sendFile(join(siteDir, "docs.html"));
   });

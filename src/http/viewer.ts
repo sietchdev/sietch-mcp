@@ -23,7 +23,7 @@ export const BRAND_CSS = `
   button, .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:34px; padding:0 14px; border-radius:999px;
     background:rgba(255,255,255,.04); color:var(--ink); border:1px solid var(--line2); font:500 13px var(--sans); cursor:pointer; text-decoration:none; white-space:nowrap }
   button:hover, .btn:hover { background:rgba(255,255,255,.08) }
-  button.primary, .btn.primary { background:linear-gradient(180deg,#f0b071,#d98d47); color:#1b120a; border-color:transparent }
+  button.primary, .btn.primary { background:#e7a15e; color:#1b120a; border-color:transparent }
   button.primary:hover, .btn.primary:hover { filter:brightness(1.06) }
   button:disabled { opacity:.45; cursor:default }
   input { height:42px; background:#0e0c0b; color:var(--ink); border:1px solid var(--line2); border-radius:12px; padding:0 14px; font:15px var(--sans); width:100%; outline:none }
@@ -302,12 +302,14 @@ function showPlan(p) {
   $("planTier").className = "pill " + (p.tier === "free" ? "" : "running");
   const l = p.limits || {};
   $("planLimits").textContent = l.snapshots ? l.snapshots + " snapshots · " + l.auditDays + "-day audit · " + l.dailyCalls.toLocaleString() + " calls/day" : "";
+  const usd = (n) => "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const need = "Pro: hold " + usd(t.proUsd) + " of $" + (t.symbol || "SIETCH") + " · Team: " + usd(t.teamUsd) + ".";
   if (p.wallet) {
-    $("planLine").textContent = short(p.wallet) + " holds " + Number(p.balance || 0).toLocaleString() + " $" + t.symbol + (p.tier === "free" ? ". Pro needs " + Number(t.pro).toLocaleString() + "." : ".") + " Rechecked every few hours.";
+    $("planLine").textContent = short(p.wallet) + " holds " + Number(p.balance || 0).toLocaleString() + " $" + t.symbol + (p.valueUsd != null ? " (" + usd(p.valueUsd) + ")" : "") + (p.tier === "free" ? ". " + need : ".") + " Rechecked every few hours at the market price.";
   } else if (!t.ready) {
-    $("planLine").textContent = "Pro: hold " + Number(t.pro || 0).toLocaleString() + " $" + (t.symbol || "SIETCH") + " · Team: " + Number(t.team || 0).toLocaleString() + ". The token contract is not set in this build yet.";
+    $("planLine").textContent = need + " The token contract is not set in this build yet.";
   } else {
-    $("planLine").textContent = "Pro: hold " + Number(t.pro).toLocaleString() + " $" + t.symbol + " · Team: " + Number(t.team).toLocaleString() + ". Connect a wallet and sign once: no transaction, no gas.";
+    $("planLine").textContent = need + " Connect a wallet and sign once: no transaction, no gas.";
   }
   $("walletBtn").hidden = !!p.wallet;
   $("walletBtn").disabled = !t.ready;

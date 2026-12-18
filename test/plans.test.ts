@@ -6,7 +6,7 @@ import { Engine } from "../src/engine/engine.js";
 import { createApp } from "../src/http/server.js";
 import { Store } from "../src/store.js";
 import { Plans } from "../src/plans.js";
-import { tierFor, type HolderConfig } from "../src/holder.js";
+import { marketPriceReader, tierFor, type HolderConfig } from "../src/holder.js";
 import { FakeRuntime } from "./fake-runtime.js";
 import { AuthStore } from "../src/auth/store.js";
 import { DeskOAuthProvider } from "../src/auth/provider.js";
@@ -14,7 +14,7 @@ import { MemoryMailer } from "../src/auth/mailer.js";
 
 const holder: HolderConfig = {
   symbol: "SIETCH", token: "0x1111111111111111111111111111111111111111", chainId: 1, chainName: "test",
-  rpcUrl: "http://127.0.0.1:1", decimals: 18, pro: "100000", team: "1000000",
+  rpcUrl: "http://127.0.0.1:1", decimals: 18, proUsd: 60, teamUsd: 100, priceUsd: 0.001,
 };
 // balances by wallet, instead of a chain
 const balances = new Map<string, bigint>();
@@ -60,11 +60,26 @@ async function link(account = privateKeyToAccount(generatePrivateKey()), signer 
 }
 
 describe("plans by holding the token", () => {
-  it("maps balances to tiers at the thresholds", () => {
-    expect(tierFor(0n, holder)).toBe("free");
-    expect(tierFor(parseUnits("99999.99", 18), holder)).toBe("free");
-    expect(tierFor(parseUnits("100000", 18), holder)).toBe("pro");
-    expect(tierFor(parseUnits("1000000", 18), holder)).toBe("team");
+  it("maps the dollar value of a balance to tiers: $60 Pro, $100 Team", () => {
+    expect(tierFor(0n, holder, 0.001)).toBe("free");
+    expect(tierFor(parseUnits("59000", 18), holder, 0.001)).toBe("free"); // $59
+    expect(tierFor(parseUnits("60000", 18), holder, 0.001)).toBe("pro"); // $60
+    expect(tierFor(parseUnits("99000", 18), holder, 0.001)).toBe("pro"); // $99
+    expect(tierFor(parseUnits("100000", 18), holder, 0.001)).toBe("team"); // $100
+    // the same tokens drop a tier when the price halves
+    expect(tierFor(parseUnits("100000", 18), holder, 0.0005)).toBe("free");
+  });
+
+  it("reads the price from the most liquid DexScreener pair", async () => {
+    const t = holder.token!;
+    const fake = (async () => new Response(JSON.stringify({ pairs: [
+      { baseToken: { address: t.toLowerCase() }, priceUsd: "0.002", liquidity: { usd: 500 } },
+      { baseToken: { address: t }, priceUsd: "0.0031", liquidity: { usd: 90_000 } },
+      { baseToken: { address: "0x2222222222222222222222222222222222222222" }, priceUsd: "9", liquidity: { usd: 1e9 } },
+    ] }))) as unknown as typeof fetch;
+    expect(await marketPriceReader({ ...holder, priceUsd: null }, fake)()).toBe(0.0031);
+    const none = (async () => new Response(JSON.stringify({ pairs: null }))) as unknown as typeof fetch;
+    await expect(marketPriceReader({ ...holder, priceUsd: null }, none)()).rejects.toThrow(/No market price/);
   });
 
   it("starts free, with the free limits", async () => {
@@ -77,13 +92,14 @@ describe("plans by holding the token", () => {
 
   it("a signed wallet that holds enough becomes Pro and lifts the limits", async () => {
     const account = privateKeyToAccount(generatePrivateKey());
-    balances.set(account.address.toLowerCase(), parseUnits("250000", 18));
+    balances.set(account.address.toLowerCase(), parseUnits("75000", 18));
     const { verify } = await link(account);
     const r = await verify();
     expect(r.status).toBe(200);
     expect(r.body.tier).toBe("pro");
     expect(r.body.wallet).toBe(account.address);
-    expect(r.body.balance).toBe("250000");
+    expect(r.body.balance).toBe("75000");
+    expect(r.body.valueUsd).toBe(75);
     const d = engine.desktopOf(store.getUser(userId)!);
     expect(engine.limits(d)).toMatchObject({ snapshotLimit: 10, auditRetentionDays: 30, dailyCallLimit: 10_000 });
     expect((await engine.status(store.getUser(userId)!)).quota.limit).toBe(10_000);
@@ -102,7 +118,7 @@ describe("plans by holding the token", () => {
 
   it("lets Pro pick an idle pause within its range, and free not at all", async () => {
     const account = privateKeyToAccount(generatePrivateKey());
-    balances.set(account.address.toLowerCase(), parseUnits("100000", 18));
+    balances.set(account.address.toLowerCase(), parseUnits("60000", 18));
     expect((await (await link(account)).verify()).body.tier).toBe("pro");
     expect((await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: 2 }) })).status).toBe(400);
     const ok = await api("/plan/idle", { method: "PUT", body: JSON.stringify({ minutes: 90 }) });
@@ -116,7 +132,7 @@ describe("plans by holding the token", () => {
 
   it("a recheck drops the plan when the tokens are sold", async () => {
     const account = privateKeyToAccount(generatePrivateKey());
-    balances.set(account.address.toLowerCase(), parseUnits("2000000", 18));
+    balances.set(account.address.toLowerCase(), parseUnits("200000", 18));
     expect((await (await link(account)).verify()).body.tier).toBe("team");
     balances.set(account.address.toLowerCase(), 0n);
     await plans.recheck(Date.now() + 7 * 60 * 60_000);

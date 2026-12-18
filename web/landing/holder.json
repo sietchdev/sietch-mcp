@@ -5,6 +5,7 @@
   "chainName": "",
   "rpcUrl": "",
   "decimals": 18,
-  "pro": "100000",
-  "team": "1000000"
+  "proUsd": 60,
+  "teamUsd": 100,
+  "priceUsd": null
 }

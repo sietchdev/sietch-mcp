@@ -122,9 +122,10 @@
 
     <p class="oses" style="top:672px" data-a="up">Windows · macOS · Linux &nbsp;·&nbsp; needs Node.js 22 and Chrome or Edge</p>
 
+    <a class="m-only m-video" href="#tutorial" data-video aria-label="Play the tutorial video"><img src="/site/video/tutorial-poster.jpg" alt="The Sietch console with a live agent desktop" loading="lazy"><span class="cap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Watch the tutorial · 37 sec</span></a>
     <!-- the console, live -->
     <div class="app demo" style="left:569px;top:728px;width:1438px;height:740px" data-a="rise" data-video role="button" tabindex="0" aria-label="Play the tutorial video">
-      <div class="play" aria-hidden="true"><span class="pbtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="ptxt"><b>Watch the tutorial</b><i>Install, connect an agent, take over · 37 sec</i></span></div>
+      
       <aside class="side">
         <div class="brand" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:10px"><svg class="mark"><use href="#i-mark"/></svg>Sietch</span><svg class="ico" style="width:20px;height:20px;color:#8f877c"><use href="#i-panel"/></svg></div>
         <div class="search"><svg class="ico"><use href="#i-search"/></svg>Search…<kbd>⌘K</kbd></div>
@@ -259,6 +260,13 @@
       <div class="node" style="left:1174px;top:632px;width:40px;height:40px;padding:0;display:grid;place-items:center"><svg class="ico" style="width:20px;height:20px;color:#a39b90"><use href="#i-info"/></svg></div>
       <div class="success" id="flowOk" style="left:1090px;top:723px"><svg class="ico"><use href="#i-check"/></svg>Session complete · 41 actions · 6m 12s</div>
     </div>
+    <ol class="m-only m-steps">
+      <li><i class="tile dark"><svg><use href="#lg-mcp"/></svg></i><b>Trigger</b><span>Your agent connects over MCP</span></li>
+      <li><i class="tile"><svg><use href="#lg-chrome"/></svg></i><b>Browse</b><span>Opens the billing dashboard, still signed in</span></li>
+      <li><i class="tile you">Y</i><b>Ask a human</b><span>Needs a 2FA code: you answer in the console</span></li>
+      <li><i class="tile csv"><svg><use href="#lg-sheet"/></svg></i><b>Write</b><span>Saves ~/reports/dec.csv</span></li>
+      <li class="done"><b>Session complete</b><span>41 actions · 6m 12s, every one in the audit trail</span></li>
+    </ol>
     <div class="feat-bar" style="left:736px;top:1344px;width:1104px" data-a="up">[ LIVE SCREEN ] <i>·</i> [ ONE-CLICK TAKEOVER ] <i>·</i> [ AUDIT TRAIL ] <i>·</i> [ SNAPSHOTS ]</div>
   </div>
 </section>
@@ -369,7 +377,7 @@
       <span class="ln">Start with one desktop,</span>
       <span class="ln">grow into a fleet</span>
     </h2>
-    <p class="sub" style="top:374px;width:1400px" data-a="up">Free on your own computer. Hold <span data-h="symbol">$SIETCH</span> to unlock Pro or Team: no subscription, no card.</p>
+    <p class="sub" style="top:374px;width:1400px" data-a="up">Free on your own computer. Hold $60 of <span data-h="symbol">$SIETCH</span> for Pro, $100 for Team: no subscription, no card.</p>
 
     <div class="plan" style="left:482px" data-a="up">
       <span class="lbl">FREE</span><h3>Personal</h3><div class="ds">One always-there desktop on your own computer.</div>
@@ -379,13 +387,13 @@
     </div>
     <div class="plan pro" style="left:1031px" data-a="up">
       <span class="lbl">HOLDER · PRO</span><h3>Pro</h3><div class="ds">For agents that work every day, all day.</div>
-      <div class="price hold"><span data-h="pro">100K</span><small data-h="symbol">$SIETCH</small></div><div class="per">held in your wallet · nothing to pay</div>
+      <div class="price hold"><span data-h="proUsd">$60</span><small>in <span data-h="symbol">$SIETCH</span></small></div><div class="per">held in your wallet · nothing to pay</div>
       <button class="go" type="button" data-wallet><svg class="ico"><use href="#i-wallet"/></svg>Connect wallet</button><hr>
       <ul><li><svg class="ico"><use href="#i-check"/></svg>10 snapshots</li><li><svg class="ico"><use href="#i-check"/></svg>30-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>10,000 tool calls / day</li><li><svg class="ico"><use href="#i-check"/></svg>Custom idle pause, 5 min to 4 h</li><li><svg class="ico"><use href="#i-check"/></svg>Unlock in the console: sign once</li><li><svg class="ico"><use href="#i-check"/></svg>No gas, no transaction</li></ul>
     </div>
     <div class="plan" style="left:1581px" data-a="up">
       <span class="lbl">HOLDER · TEAM</span><h3>Team</h3><div class="ds">For fleets of agents and the people who run them.</div>
-      <div class="price hold"><span data-h="team">1M</span><small data-h="symbol">$SIETCH</small></div><div class="per">held in your wallet · nothing to pay</div>
+      <div class="price hold"><span data-h="teamUsd">$100</span><small>in <span data-h="symbol">$SIETCH</span></small></div><div class="per">held in your wallet · nothing to pay</div>
       <button class="go" type="button" data-wallet><svg class="ico"><use href="#i-wallet"/></svg>Connect wallet</button><hr>
       <ul><li><svg class="ico"><use href="#i-check"/></svg>50 snapshots</li><li><svg class="ico"><use href="#i-check"/></svg>90-day audit trail</li><li><svg class="ico"><use href="#i-check"/></svg>100,000 tool calls / day</li><li><svg class="ico"><use href="#i-check"/></svg>Idle pause up to 24 h</li><li><svg class="ico"><use href="#i-check"/></svg>Self-host for your team (Docker)</li><li><svg class="ico"><use href="#i-check"/></svg>Email sign-in on your server</li></ul>
     </div>

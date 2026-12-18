@@ -4,6 +4,9 @@
   const root = document.documentElement;
   const slides = [...document.querySelectorAll(".slide")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // phones and narrow screens get one scrolling page instead of stacked slides (see landing.css)
+  const flowMq = matchMedia("(max-width: 900px), (orientation: portrait) and (max-width: 1100px)");
+  const flow = () => flowMq.matches;
 
   // ---------- snap markers, one per slide ----------
   slides.forEach((_, i) => {
@@ -79,6 +82,13 @@
 
   // ---------- stacking: the slide underneath shrinks and darkens as the next one covers it ----------
   const onScroll = () => {
+    if (flow()) {
+      for (const el of slides) {
+        el.style.transform = ""; el.style.borderRadius = ""; el.style.pointerEvents = "";
+        const st = el.querySelector(".stage"); if (st) st.style.opacity = "";
+      }
+      return;
+    }
     const vh = innerHeight, y = scrollY;
     slides.forEach((el, i) => {
       const p = Math.min(1, Math.max(0, (y - i * vh) / vh));
@@ -101,11 +111,19 @@
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
   onScroll();
+  // phone layout: each part comes in when it scrolls into view
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((list) => {
+      for (const en of list) if (en.isIntersecting && flow()) en.target.classList.add("on");
+    }, { rootMargin: "0px 0px -12% 0px" });
+    slides.forEach((el) => io.observe(el));
+  }
+  flowMq.addEventListener?.("change", onScroll);
 
   // one wheel gesture = one slide (trackpads and mice alike); touch keeps native snapping
   let lockUntil = 0, acc = 0, accT = 0, lastEv = 0, coasting = false;
   addEventListener("wheel", (e) => {
-    if (e.ctrlKey) return; // pinch zoom
+    if (e.ctrlKey || flow()) return; // pinch zoom, or the phone layout
     if (e.target.closest && e.target.closest(".faq details[open] p")) return;
     e.preventDefault();
     const now = performance.now();
@@ -129,7 +147,7 @@
   }, { passive: false });
 
   addEventListener("keydown", (e) => {
-    if (e.target.closest && e.target.closest("input,textarea,summary")) return;
+    if (flow() || (e.target.closest && e.target.closest("input,textarea,summary"))) return;
     if (["ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(current + 1); }
     if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); go(current - 1); }
     if (e.key === "Home") { e.preventDefault(); go(0); }
@@ -138,7 +156,10 @@
   for (const a of document.querySelectorAll('a[href^="#"]')) {
     a.addEventListener("click", (e) => {
       const i = slides.findIndex((s) => `#${s.id}` === a.getAttribute("href"));
-      if (i >= 0) { e.preventDefault(); go(i); }
+      if (i < 0) return;
+      e.preventDefault();
+      if (flow()) slides[i].scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+      else go(i);
     });
   }
 
@@ -274,13 +295,6 @@ for (const b of document.querySelectorAll("[data-copy]")) {
   const buttons = document.querySelectorAll("[data-wallet]");
   if (!buttons.length) return;
   let holder = null;
-  const compact = (n) => {
-    const v = Number(n);
-    if (v >= 1e9) return +(v / 1e9).toFixed(2) + "B";
-    if (v >= 1e6) return +(v / 1e6).toFixed(2) + "M";
-    if (v >= 1e3) return +(v / 1e3).toFixed(2) + "K";
-    return String(v);
-  };
   const say = (html, err = false) => { if (!status) return; status.innerHTML = html; status.classList.toggle("err", err); };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   fetch("/site/holder.json").then((r) => (r.ok ? r.json() : null)).then((h) => {
@@ -289,7 +303,7 @@ for (const b of document.querySelectorAll("[data-copy]")) {
     for (const el of document.querySelectorAll("[data-h]")) {
       const k = el.dataset.h;
       if (k === "symbol") el.textContent = "$" + h.symbol;
-      else if (k === "pro" || k === "team") el.textContent = compact(h[k]);
+      else if (k === "proUsd" || k === "teamUsd") el.textContent = "$" + h[k];
     }
   }).catch(() => {});
 
@@ -297,9 +311,16 @@ for (const b of document.querySelectorAll("[data-copy]")) {
     const base = 10n ** BigInt(decimals);
     return Number(raw / base) + Number(raw % base) / Number(base);
   };
-  const tierOf = (raw, h) => {
-    const need = (n) => BigInt(Math.round(Number(n))) * 10n ** BigInt(h.decimals);
-    return raw >= need(h.team) ? "Team" : raw >= need(h.pro) ? "Pro" : "Free";
+  const tierOf = (usd, h) => (usd + 0.005 >= h.teamUsd ? "Team" : usd + 0.005 >= h.proUsd ? "Pro" : "Free");
+  // the token's price: fixed in holder.json, or the most liquid DexScreener pair
+  const priceOf = async (h) => {
+    if (Number(h.priceUsd) > 0) return Number(h.priceUsd);
+    const r = await fetch("https://api.dexscreener.com/latest/dex/tokens/" + h.token);
+    if (!r.ok) throw new Error("price service answered " + r.status);
+    const pairs = ((await r.json()).pairs || []).filter((p) => (p.baseToken?.address || "").toLowerCase() === h.token.toLowerCase() && Number(p.priceUsd) > 0);
+    if (!pairs.length) throw new Error("no market price for $" + h.symbol + " yet");
+    pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+    return Number(pairs[0].priceUsd);
   };
 
   async function check() {
@@ -322,12 +343,15 @@ for (const b of document.querySelectorAll("[data-copy]")) {
       const data = "0x70a08231" + address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
       const out = await eth.request({ method: "eth_call", params: [{ to: holder.token, data }, "latest"] });
       const raw = BigInt(out && out !== "0x" ? out : "0x0");
-      const tier = tierOf(raw, holder);
-      const amount = units(raw, holder.decimals).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      const tokens = units(raw, holder.decimals);
+      const usd = tokens * (await priceOf(holder));
+      const tier = tierOf(usd, holder);
+      const amount = tokens.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      const worth = "$" + usd.toLocaleString(undefined, { maximumFractionDigits: 2 });
       const who = address.slice(0, 6) + "…" + address.slice(-4);
       say(tier === "Free"
-        ? who + " holds " + amount + " $" + esc(holder.symbol) + ". Pro starts at <b>" + compact(holder.pro) + "</b>."
-        : who + " holds " + amount + " $" + esc(holder.symbol) + ": that is <b>" + tier + "</b>. Run <b>npx sietch-mcp</b> and connect the same wallet in your console to unlock it.");
+        ? who + " holds " + amount + " $" + esc(holder.symbol) + " (" + worth + "). Pro starts at <b>$" + holder.proUsd + "</b>."
+        : who + " holds " + amount + " $" + esc(holder.symbol) + " (" + worth + "): that is <b>" + tier + "</b>. Run <b>npx sietch-mcp</b> and connect the same wallet in your console to unlock it.");
     } catch (e) {
       say(e && e.code === 4001 ? "You closed the wallet request." : "Could not read the wallet: " + esc((e && e.message) || e), true);
     }

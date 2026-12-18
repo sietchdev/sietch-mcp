@@ -6,8 +6,8 @@ import { randomBytes } from "node:crypto";
 import { getAddress, isAddress, formatUnits, type Address } from "viem";
 import type { DesktopLimits } from "./engine/engine.js";
 import {
-  TIER_LIMITS, chainBalanceReader, holderReady, signInMessage, tierFor, verifySignature,
-  type BalanceReader, type HolderConfig, type Tier,
+  TIER_LIMITS, chainBalanceReader, holderReady, marketPriceReader, signInMessage, tierFor, usdValue, verifySignature,
+  type BalanceReader, type HolderConfig, type PriceReader, type Tier,
 } from "./holder.js";
 import type { Plan, Store } from "./store.js";
 
@@ -27,7 +27,11 @@ export class Plans {
     private readonly store: Store,
     readonly holder: HolderConfig,
     private readonly readBalance: BalanceReader = chainBalanceReader(holder),
+    private readonly readPrice: PriceReader = marketPriceReader(holder),
   ) {}
+
+  /** The last price seen, for showing dollar values without a network call. */
+  private lastPrice: number | null = null;
 
   /** Engine hook: the limits for one account. */
   limitsFor = (userId: string): Partial<DesktopLimits> => {
@@ -50,11 +54,13 @@ export class Plans {
       tier: plan.tier,
       wallet: plan.wallet,
       balance: plan.balance == null ? null : formatUnits(BigInt(plan.balance), h.decimals),
+      valueUsd: plan.balance == null || this.lastPrice == null ? null : Math.round(usdValue(BigInt(plan.balance), h, this.lastPrice) * 100) / 100,
+      priceUsd: this.lastPrice,
       checkedAt: plan.checkedAt ? new Date(plan.checkedAt).toISOString() : null,
       idleMinutes: plan.idleMinutes,
       limits: TIER_LIMITS[plan.tier],
       tiers: TIER_LIMITS,
-      token: { ready: holderReady(h), symbol: h.symbol, address: h.token, chainId: h.chainId, chainName: h.chainName, pro: h.pro, team: h.team },
+      token: { ready: holderReady(h), symbol: h.symbol, address: h.token, chainId: h.chainId, chainName: h.chainName, proUsd: h.proUsd, teamUsd: h.teamUsd },
     };
   }
 
@@ -78,14 +84,20 @@ export class Plans {
   }
 
   private async check(userId: string, wallet: Address) {
-    let balance: bigint;
+    let balance: bigint, price: number;
     try {
       balance = await this.readBalance(wallet);
     } catch (e) {
       throw new PlanError(`Could not read the token balance: ${(e as Error).message}`, 502);
     }
+    try {
+      price = await this.readPrice();
+    } catch (e) {
+      throw new PlanError(`Could not read the token price: ${(e as Error).message}`, 502);
+    }
+    this.lastPrice = price;
     const prev = this.store.getPlan(userId);
-    const tier: Tier = tierFor(balance, this.holder);
+    const tier: Tier = tierFor(balance, this.holder, price);
     const next: Plan = { ...prev, wallet, tier, balance: balance.toString(), checkedAt: Date.now() };
     this.store.setPlan(next);
     return next;
