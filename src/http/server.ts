@@ -455,8 +455,13 @@ export function createApp(engine: Engine, store: Store, opts: AppOptions) {
     app,
     server,
     close: async () => {
+      for (const ws of wss.clients) ws.terminate();
       wss.close();
-      await new Promise<void>((r) => server.close(() => r()));
+      const done = new Promise<void>((r) => server.close(() => r()));
+      // keep-alive and event-stream sockets would hold close() open; end them now
+      server.closeIdleConnections();
+      server.closeAllConnections();
+      await done;
     },
   };
 }
